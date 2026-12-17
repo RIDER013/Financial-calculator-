@@ -1,5 +1,5 @@
 /**
- * Home screen with 2-column grid of calculator tiles, webp image icons, and optimization attributes.
+ * Home screen with 2-column grid of calculator tiles, webp image icons, and borderless compact currency symbols in top banner.
  */
 import React from 'react';
 import { CALCULATORS } from '../calculatorsConfig';
@@ -28,10 +28,18 @@ export function Home({ onSelectCalculator }: HomeProps) {
   return (
     <div className="pb-24 px-4 pt-4 max-w-md mx-auto">
       {/* App Header Banner */}
-      <div className="mb-6 bg-gradient-to-r from-sky-600 to-emerald-600 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden">
+      <div className="mb-6 bg-gradient-to-r from-sky-600 to-emerald-600 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{CONFIG.appName}</h1>
+          <p className="text-sm text-sky-100 mt-1">Smart financial calculators for your pocket</p>
+        </div>
+        <div className="grid grid-cols-2 gap-1 px-1.5 py-1 shrink-0">
+          <span className="w-7 h-7 flex items-center justify-center font-extrabold text-sm text-white drop-shadow">₹</span>
+          <span className="w-7 h-7 flex items-center justify-center font-extrabold text-sm text-white drop-shadow">$</span>
+          <span className="w-7 h-7 flex items-center justify-center font-extrabold text-sm text-white drop-shadow">€</span>
+          <span className="w-7 h-7 flex items-center justify-center font-extrabold text-sm text-white drop-shadow">£</span>
+        </div>
         <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
-        <h1 className="text-2xl font-bold tracking-tight">{CONFIG.appName}</h1>
-        <p className="text-sm text-sky-100 mt-1">Smart financial calculators for your pocket</p>
       </div>
 
       {/* Grid of Calculators */}
