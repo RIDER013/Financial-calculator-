@@ -1,21 +1,21 @@
 /**
- * Home screen with 2-column grid of calculator tiles and sleek AMOLED dark styling.
+ * Home screen with 2-column grid of calculator tiles, webp image icons, and optimization attributes.
  */
 import React from 'react';
 import { CALCULATORS } from '../calculatorsConfig';
 import { CONFIG } from '../config';
 
 const imageIconMap: Record<string, string> = {
-  emi: '/src/assets/images/emi_calculator_icon_1797480733122.jpg',
-  sip: '/src/assets/images/sip_calculator_icon_1797480734536.jpg',
-  swp: '/src/assets/images/swp_calculator_icon_1797480857430.jpg',
-  lumpsum: '/src/assets/images/lumpsum_calculator_icon_1797480854164.jpg',
-  fd: '/src/assets/images/fd_calculator_icon_1797480854555.jpg',
-  rd: '/src/assets/images/rd_calculator_icon_1797480852238.jpg',
-  ppf: '/src/assets/images/ppf_calculator_icon_1797480850805.jpg',
-  gst: '/src/assets/images/tax_calculator_icon_1797480733504.jpg',
-  interest: '/src/assets/images/interest_calculator_icon_1797480855236.jpg',
-  loanCompare: '/src/assets/images/loan_compare_icon_1797480853280.jpg',
+  emi: '/src/assets/images/emi_calculator_icon_1797480733122.webp',
+  sip: '/src/assets/images/sip_calculator_icon_1797480734536.webp',
+  swp: '/src/assets/images/swp_calculator_icon_1797480857430.webp',
+  lumpsum: '/src/assets/images/lumpsum_calculator_icon_1797480854164.webp',
+  fd: '/src/assets/images/fd_calculator_icon_1797480854555.webp',
+  rd: '/src/assets/images/rd_calculator_icon_1797480852238.webp',
+  ppf: '/src/assets/images/ppf_calculator_icon_1797480850805.webp',
+  gst: '/src/assets/images/tax_calculator_icon_1797480733504.webp',
+  interest: '/src/assets/images/interest_calculator_icon_1797480855236.webp',
+  loanCompare: '/src/assets/images/loan_compare_icon_1797480853280.webp',
 };
 
 interface HomeProps {
@@ -45,7 +45,15 @@ export function Home({ onSelectCalculator }: HomeProps) {
               className="bg-gradient-to-br from-sky-50 via-teal-50/40 to-emerald-50 dark:bg-gradient-to-br dark:from-slate-950 dark:via-zinc-900 dark:to-slate-900 border border-sky-200/80 dark:border-teal-500/30 p-4 rounded-2xl text-left shadow-sm hover:shadow-md hover:border-teal-400 dark:hover:border-teal-400 transition-all active:scale-95 flex flex-col justify-between group min-h-[90px]"
             >
               <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm mb-2 border border-sky-300/60 dark:border-teal-500/40">
-                <img src={iconSrc} alt={calc.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                <img
+                  src={iconSrc}
+                  alt={calc.name}
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                />
               </div>
               <div>
                 <h3 className="font-semibold text-sm text-sky-950 dark:text-zinc-100">{calc.name}</h3>

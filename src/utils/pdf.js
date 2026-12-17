@@ -1,7 +1,6 @@
 /**
- * PDF generation utility using jsPDF with native Capacitor support (Filesystem & Share) and Web fallback.
+ * PDF generation utility using dynamic import of jsPDF with native Capacitor support (Filesystem & Share) and Web fallback.
  */
-import { jsPDF } from 'jspdf';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
@@ -21,6 +20,9 @@ async function blobToBase64(blob) {
 }
 
 export async function generateAndSharePDF({ title, inputs, results, schedule = [], currency = '₹' }) {
+  // Lazily load jsPDF so it is not in the initial bundle
+  const { jsPDF } = await import('jspdf');
+  
   const doc = new jsPDF();
   let y = 20;
 
