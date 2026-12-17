@@ -296,9 +296,10 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
     case 'ppf':
       return (
         <>
-          <AmountInputField label="Yearly Deposit (Max ₹1.5L)" value={inputs.yearlyDeposit} onChange={(v: string) => onChange('yearlyDeposit', v)} error={errors.yearlyDeposit} numberFormat={numberFormat} />
+          <AmountInputField label="Yearly Deposit (₹500–₹1.5L)" value={inputs.yearlyDeposit} onChange={(v: string) => onChange('yearlyDeposit', v)} error={errors.yearlyDeposit} numberFormat={numberFormat} />
           <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <p className="text-xs text-theme-muted">Estimate assumes the yearly deposit is made by 5 April and the entered interest rate stays unchanged for the full tenure.</p>
         </>
       );
     case 'gst':
