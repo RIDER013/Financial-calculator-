@@ -50,6 +50,23 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Enable V1 and V2 debug APK signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          gradle_file = Path("android/app/build.gradle")
+          if not gradle_file.is_file():
+              raise SystemExit(f"Gradle file not found: {gradle_file}")
+          text = gradle_file.read_text(encoding="utf-8")
+          marker = "FINORA_DEBUG_V1_V2_SIGNING"
+          if marker in text:
+              raise SystemExit("Signing configuration patch already exists; refusing to duplicate it")
+          text += """\n\n// FINORA_DEBUG_V1_V2_SIGNING\nandroid {\n    signingConfigs {\n        debug {\n            enableV1Signing true\n            enableV2Signing true\n        }\n    }\n}\n"""
+          gradle_file.write_text(text, encoding="utf-8")
+          print("Debug APK V1 and V2 signing enabled.")
+          PY
+
       - name: Set Android API levels
         run: |
           python3 - <<'PY'
@@ -183,6 +200,15 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
+
+      - name: Verify APK alignment and signatures
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -f "$APK"
+          "$ZIPALIGN" -c -v 4 "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
