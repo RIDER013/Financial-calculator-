@@ -83,13 +83,40 @@ jobs:
               icon.save(target / "ic_launcher.png", optimize=True)
               icon.save(target / "ic_launcher_round.png", optimize=True)
 
-          # Remove generated adaptive-icon definitions so Android uses the
-          # supplied branded PNGs at every supported launcher density.
+          # Android 8+ adaptive icons: keep the complete supplied artwork
+          # inside the launcher safe zone so the system mask does not crop it.
           adaptive = res / "mipmap-anydpi-v26"
-          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
-              (adaptive / name).unlink(missing_ok=True)
+          adaptive.mkdir(parents=True, exist_ok=True)
+          foreground_dir = res / "mipmap-nodpi"
+          foreground_dir.mkdir(parents=True, exist_ok=True)
+          canvas_size = 432
+          foreground = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+          artwork_size = int(canvas_size * 0.66)
+          artwork = image.resize((artwork_size, artwork_size), Image.Resampling.LANCZOS)
+          offset = (canvas_size - artwork_size) // 2
+          foreground.alpha_composite(artwork, (offset, offset))
+          foreground.save(foreground_dir / "ic_launcher_foreground.png", optimize=True)
 
-          print("Generated FinCalc Pro launcher icons from the existing public PNG.")
+          values = res / "values"
+          values.mkdir(parents=True, exist_ok=True)
+          (values / "ic_launcher_background.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\\n'
+              '<resources>\\n'
+              '    <color name="ic_launcher_background">#06133B</color>\\n'
+              '</resources>\\n'
+          )
+
+          adaptive_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\\n'
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n'
+              '    <background android:drawable="@color/ic_launcher_background" />\\n'
+              '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\\n'
+              '</adaptive-icon>\\n'
+          )
+          (adaptive / "ic_launcher.xml").write_text(adaptive_xml)
+          (adaptive / "ic_launcher_round.xml").write_text(adaptive_xml)
+
+          print("Generated legacy and adaptive FinCalc Pro launcher icons from the confirmed PNG.")
           PY
 
       - name: Set Android API levels
