@@ -5,6 +5,7 @@ import { calculateEMI } from './emi';
 import { calculateSIP } from './sip';
 import { calculateLumpsum } from './lumpsum';
 import { calculateGST } from './gst';
+import { calculateSWP } from './swp';
 
 export function runFormulaTests() {
   const results = [];
@@ -28,6 +29,22 @@ export function runFormulaTests() {
   const gstRes = calculateGST({ amount: 1000, gstRate: 18, mode: 'add' });
   const gstPassed = Math.abs(gstRes.totalAmount - 1180) <= 0.1;
   results.push({ name: 'GST Test (1000 + 18% -> 1180)', passed: gstPassed, got: gstRes.totalAmount, expected: 1180 });
+
+  // SWP test: 10L corpus, 20K monthly withdrawal, 8% annual return.
+  // Applying monthly return before end-of-month withdrawal exhausts in month 62.
+  const swpRes = calculateSWP({
+    initialCorpus: 1000000,
+    monthlyWithdrawal: 20000,
+    annualRate: 8,
+    tenureYears: 10,
+  });
+  const swpPassed = swpRes.exhaustedMonth === 62 && swpRes.finalBalance === 0;
+  results.push({
+    name: 'SWP Test (10L corpus, 20K/month, 8% -> exhausted in month 62)',
+    passed: swpPassed,
+    got: swpRes.exhaustedMonth,
+    expected: 62,
+  });
 
   const allPassed = results.every(r => r.passed);
   console.log('Formula Test Suite Results:', results);
