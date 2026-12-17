@@ -165,9 +165,6 @@ jobs:
               raise SystemExit("AndroidManifest.xml has no application element")
           application.set(f"{{{android_ns}}}icon", "@mipmap/ic_launcher")
           application.set(f"{{{android_ns}}}roundIcon", "@mipmap/ic_launcher_round")
-          application.set(f"{{{android_ns}}}label", "Finora Calc")
-          if application.get(f"{{{android_ns}}}label") != "Finora Calc":
-              raise SystemExit("Android application label was not set to Finora Calc")
           ET.indent(tree, space="    ")
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
 

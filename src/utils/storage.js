@@ -2,8 +2,8 @@
  * Safe localStorage wrapper with error handling.
  */
 
-const HISTORY_KEY = 'fincalc_history_v1';
-const SETTINGS_KEY = 'fincalc_settings_v1';
+const HISTORY_KEY = 'finora_history_v1';
+const SETTINGS_KEY = 'finora_settings_v1';
 
 export const defaultSettings = {
   theme: 'system', // 'light' | 'dark' | 'system'

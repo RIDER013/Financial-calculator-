@@ -36,13 +36,13 @@ npm run build
 
 ## How to Reskin & Configure
 
-### Reskinning Colors
+### Reskinming Colors
 Open `src/theme.css` and modify the CSS variables (`--color-primary`, `--color-background`, etc.) for both `:root` (light mode) and `.dark` (dark mode).
 
 ### Changing App Name, App ID, and AdMob ID
-1. **App Name**: Update `appName` in `src/config.js`, `capacitor.config.json`, and `"name"` in `package.json` & `metadata.json`.
-2. **App ID (Capacitor)**: Open `capacitor.config.json` and change the `appId` (e.g. `com.yourname.finoracalc`).
-3. **AdMob ID**: Update the banner ad placeholder in `src/config.js` or integrate your AdMob SDK plugin for Capacitor.
+1. **App Name**: Update `appName` in `src/config.js` and `"name"` in `package.json` & `metadata.json`.
+2. **App ID (Capacitor)**: Open `capacitor.config.json` (or create one) and change the `appId` (e.g. `com.yourname.fincalcpro`).
+3. **AdMob ID**: Update the banner ad placeholder in `src/config.js` or integrate your AdMob SDK plugin for Capacitor (e.g. `@capacitor-community/admob`).
 
 ---
 
