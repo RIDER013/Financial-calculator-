@@ -69,16 +69,17 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Generate Android launcher icons from app favicon
+      - name: Replace all Capacitor launcher icons with FinCalc Pro icon
         run: |
           python3 -m pip install Pillow
           python3 - <<'PY'
           from pathlib import Path
+          import xml.etree.ElementTree as ET
           from PIL import Image
 
           source = Path("public/assets/aistudio/d10bd9b68e8a054c532bac4ac830f3152d7d1807018ea0776e3264391812828a_64c13e9d.png")
           if not source.is_file():
-              raise SystemExit(f"App icon source not found: {source}")
+              raise SystemExit(f"Confirmed FinCalc Pro icon not found: {source}")
 
           image = Image.open(source).convert("RGBA")
           if image.width != image.height:
@@ -87,6 +88,23 @@ jobs:
               top = (image.height - side) // 2
               image = image.crop((left, top, left + side, top + side))
 
+          res = Path("android/app/src/main/res")
+          if not res.is_dir():
+              raise SystemExit(f"Android resources directory not found: {res}")
+
+          # Remove every launcher resource supplied by the Capacitor template.
+          default_names = {
+              "ic_launcher", "ic_launcher_round",
+              "ic_launcher_foreground", "ic_launcher_background",
+          }
+          removed = []
+          for path in res.rglob("*"):
+              if path.is_file() and path.stem in default_names:
+                  path.unlink()
+                  removed.append(str(path))
+          print("Removed Capacitor launcher resources:", removed)
+
+          # Legacy launcher icons for Android versions below API 26.
           densities = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -94,7 +112,6 @@ jobs:
               "mipmap-xxhdpi": 144,
               "mipmap-xxxhdpi": 192,
           }
-          res = Path("android/app/src/main/res")
           for folder, size in densities.items():
               target = res / folder
               target.mkdir(parents=True, exist_ok=True)
@@ -102,40 +119,65 @@ jobs:
               icon.save(target / "ic_launcher.png", optimize=True)
               icon.save(target / "ic_launcher_round.png", optimize=True)
 
-          # Android 8+ adaptive icons: keep the complete supplied artwork
-          # inside the launcher safe zone so the system mask does not crop it.
-          adaptive = res / "mipmap-anydpi-v26"
-          adaptive.mkdir(parents=True, exist_ok=True)
-          foreground_dir = res / "mipmap-nodpi"
-          foreground_dir.mkdir(parents=True, exist_ok=True)
+          # Use uniquely named adaptive-icon resources so no Capacitor default
+          # foreground/background resource can be selected by Android.
+          drawable_dir = res / "drawable-nodpi"
+          drawable_dir.mkdir(parents=True, exist_ok=True)
           canvas_size = 432
           foreground = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
-          artwork_size = int(canvas_size * 0.66)
+          artwork_size = int(canvas_size * 0.72)
           artwork = image.resize((artwork_size, artwork_size), Image.Resampling.LANCZOS)
           offset = (canvas_size - artwork_size) // 2
           foreground.alpha_composite(artwork, (offset, offset))
-          foreground.save(foreground_dir / "ic_launcher_foreground.png", optimize=True)
+          foreground.save(drawable_dir / "fin_calc_launcher_foreground.png", optimize=True)
 
-          values = res / "values"
-          values.mkdir(parents=True, exist_ok=True)
-          (values / "ic_launcher_background.xml").write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<resources>\n'
-              '    <color name="ic_launcher_background">#06133B</color>\n'
-              '</resources>\n'
+          values_dir = res / "values"
+          values_dir.mkdir(parents=True, exist_ok=True)
+          (values_dir / "fin_calc_launcher_background.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\\n'
+              '<resources>\\n'
+              '    <color name="fin_calc_launcher_background">#06133B</color>\\n'
+              '</resources>\\n',
+              encoding="utf-8"
           )
 
+          adaptive_dir = res / "mipmap-anydpi-v26"
+          adaptive_dir.mkdir(parents=True, exist_ok=True)
           adaptive_xml = (
-              '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
-              '    <background android:drawable="@color/ic_launcher_background" />\n'
-              '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
-              '</adaptive-icon>\n'
+              '<?xml version="1.0" encoding="utf-8"?>\\n'
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n'
+              '    <background android:drawable="@color/fin_calc_launcher_background" />\\n'
+              '    <foreground android:drawable="@drawable/fin_calc_launcher_foreground" />\\n'
+              '</adaptive-icon>\\n'
           )
-          (adaptive / "ic_launcher.xml").write_text(adaptive_xml)
-          (adaptive / "ic_launcher_round.xml").write_text(adaptive_xml)
+          (adaptive_dir / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
+          (adaptive_dir / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
 
-          print("Generated legacy and adaptive FinCalc Pro launcher icons from the confirmed PNG.")
+          # Explicitly point the installed Android application at these resources.
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.is_file():
+              raise SystemExit(f"Android manifest not found: {manifest}")
+          android_ns = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", android_ns)
+          tree = ET.parse(manifest)
+          application = tree.getroot().find("application")
+          if application is None:
+              raise SystemExit("AndroidManifest.xml has no application element")
+          application.set(f"{{{android_ns}}}icon", "@mipmap/ic_launcher")
+          application.set(f"{{{android_ns}}}roundIcon", "@mipmap/ic_launcher_round")
+          ET.indent(tree, space="    ")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+
+          # Fail the build if a default Capacitor launcher resource remains.
+          leftovers = [
+              str(p) for p in res.rglob("*")
+              if p.is_file() and p.stem in default_names
+              and p.name not in {"ic_launcher.png", "ic_launcher_round.png", "ic_launcher.xml"}
+          ]
+          if leftovers:
+              raise SystemExit(f"Unexpected default launcher resources remain: {leftovers}")
+
+          print("FinCalc Pro custom launcher icons generated and AndroidManifest.xml updated.")
           PY
 
       - name: Build debug APK
