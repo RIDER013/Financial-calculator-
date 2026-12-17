@@ -10,7 +10,7 @@ export const CONFIG = {
   defaultThemeColor: "#1E3A8A", // Deep blue
   ppfYearlyLimit: 150000, // ₹1,50,000 max yearly deposit for PPF
   adConfig: {
-    enabled: true,
+    enabled: false,
     bannerText: "Sponsored Ad Placeholder (AdMob / Banner)",
   }
 };

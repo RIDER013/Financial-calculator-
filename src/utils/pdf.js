@@ -37,7 +37,7 @@ export async function generateAndSharePDF({ title, inputs, results, schedule = [
 
   y += 25;
   doc.setLineWidth(0.5);
-  doc.setLineColor(200, 200, 200);
+  doc.setDrawColor(200, 200, 200);
   doc.line(15, y, 195, y);
 
   // Inputs Section
