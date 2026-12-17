@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install dependencies
         run: npm install
@@ -50,9 +49,13 @@ jobs:
           from pathlib import Path
           p = Path("android/variables.gradle")
           s = p.read_text()
-          s = s.replace("minSdkVersion = 23", "minSdkVersion = 24")
-          s = s.replace("compileSdkVersion = 35", "compileSdkVersion = 36")
-          s = s.replace("targetSdkVersion = 35", "targetSdkVersion = 36")
+          import re
+          s, n_min = re.subn(r"(minSdkVersion\\s*=\\s*)\\d+", r"\\g<1>24", s)
+          s, n_compile = re.subn(r"(compileSdkVersion\\s*=\\s*)\\d+", r"\\g<1>36", s)
+          s, n_target = re.subn(r"(targetSdkVersion\\s*=\\s*)\\d+", r"\\g<1>36", s)
+          if not (n_min and n_compile and n_target):
+              raise SystemExit("Could not safely set all Android SDK versions in variables.gradle")
+          p.write_text(s)
           p.write_text(s)
           print(p.read_text())
           PY
