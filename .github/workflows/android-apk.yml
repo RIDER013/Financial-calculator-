@@ -50,6 +50,25 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Set Android API levels
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/variables.gradle")
+          s = p.read_text()
+          import re
+          s, n_min = re.subn(r"(minSdkVersion\s*=\s*)\d+", r"\g<1>24", s)
+          s, n_compile = re.subn(r"(compileSdkVersion\s*=\s*)\d+", r"\g<1>36", s)
+          s, n_target = re.subn(r"(targetSdkVersion\s*=\s*)\d+", r"\g<1>36", s)
+          if not (n_min and n_compile and n_target):
+              raise SystemExit("Could not safely set all Android SDK versions in variables.gradle")
+          p.write_text(s)
+          print(p.read_text())
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
       - name: Generate Android launcher icons from app favicon
         run: |
           python3 -m pip install Pillow
@@ -118,25 +137,6 @@ jobs:
 
           print("Generated legacy and adaptive FinCalc Pro launcher icons from the confirmed PNG.")
           PY
-
-      - name: Set Android API levels
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/variables.gradle")
-          s = p.read_text()
-          import re
-          s, n_min = re.subn(r"(minSdkVersion\s*=\s*)\d+", r"\g<1>24", s)
-          s, n_compile = re.subn(r"(compileSdkVersion\s*=\s*)\d+", r"\g<1>36", s)
-          s, n_target = re.subn(r"(targetSdkVersion\s*=\s*)\d+", r"\g<1>36", s)
-          if not (n_min and n_compile and n_target):
-              raise SystemExit("Could not safely set all Android SDK versions in variables.gradle")
-          p.write_text(s)
-          print(p.read_text())
-          PY
-
-      - name: Sync Capacitor
-        run: npx cap sync android
 
       - name: Build debug APK
         working-directory: android
