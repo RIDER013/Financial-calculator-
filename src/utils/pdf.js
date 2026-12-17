@@ -1,8 +1,24 @@
 /**
- * PDF generation utility using jsPDF with Web Share API or download fallback.
+ * PDF generation utility using jsPDF with native Capacitor support (Filesystem & Share) and Web fallback.
  */
 import { jsPDF } from 'jspdf';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { CONFIG } from '../config';
+
+// Helper to convert Blob to base64 for Capacitor Filesystem
+async function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result.split(',')[1];
+      resolve(base64String);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
 
 export async function generateAndSharePDF({ title, inputs, results, schedule = [], currency = '₹' }) {
   const doc = new jsPDF();
@@ -73,15 +89,16 @@ export async function generateAndSharePDF({ title, inputs, results, schedule = [
     doc.text('Breakdown Schedule', 15, y);
 
     y += 8;
-    doc.setFontSize(9);
+    doc.setFontSize(8);
     doc.setFont('helvetica', 'bold');
     
-    // Headers (up to 5 columns)
+    // Headers & Column Fitting across 180mm printable width (15mm to 195mm)
     const firstRow = schedule[0];
     const keys = Object.keys(firstRow);
-    let startX = 15;
-    const colWidth = Math.min(35, 180 / keys.length);
+    const printableWidth = 180;
+    const colWidth = printableWidth / keys.length;
 
+    let startX = 15;
     keys.forEach((k) => {
       doc.text(k.toUpperCase(), startX, y);
       startX += colWidth;
@@ -90,27 +107,29 @@ export async function generateAndSharePDF({ title, inputs, results, schedule = [
     y += 6;
     doc.setFont('helvetica', 'normal');
     
-    // Rows (render first 50 rows to avoid huge PDFs)
-    const maxRows = Math.min(schedule.length, 50);
+    // Rows (render each row with its own schedule[i][k] values)
+    const maxRows = Math.min(schedule.length, 100);
     for (let i = 0; i < maxRows; i++) {
       if (y > 280) {
         doc.addPage();
         y = 20;
       }
       startX = 15;
+      const row = schedule[i];
       keys.forEach((k) => {
-        let valStr = String(firstRow[k]);
-        if (typeof firstRow[k] === 'number') {
-          valStr = Math.round(firstRow[k]).toLocaleString('en-IN');
+        let val = row[k];
+        let valStr = String(val !== undefined && val !== null ? val : '');
+        if (typeof val === 'number') {
+          valStr = Math.round(val).toLocaleString('en-IN');
         }
         doc.text(valStr, startX, y);
         startX += colWidth;
       });
-      y += 6;
+      y += 5;
     }
-    if (schedule.length > 50) {
+    if (schedule.length > 100) {
       y += 4;
-      doc.text(`... and ${schedule.length - 50} more rows.`, 15, y);
+      doc.text(`... and ${schedule.length - 100} more rows.`, 15, y);
     }
   }
 
@@ -125,6 +144,26 @@ export async function generateAndSharePDF({ title, inputs, results, schedule = [
 
   const pdfOutput = doc.output('blob');
   const fileName = `${title.toLowerCase().replace(/\s+/g, '_')}_report.pdf`;
+
+  // Check if running inside Capacitor native platform
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const base64Data = await blobToBase64(pdfOutput);
+      const savedFile = await Filesystem.writeFile({
+        path: fileName,
+        data: base64Data,
+        directory: Directory.Cache,
+      });
+      await Share.share({
+        title: `${title} Report`,
+        text: `Here is the calculation report from ${CONFIG.appName}`,
+        url: savedFile.uri,
+      });
+      return;
+    } catch (err) {
+      console.error('Capacitor native share/filesystem error:', err);
+    }
+  }
 
   // Try Web Share API if available and supports files
   if (navigator.canShare && navigator.canShare({ files: [new File([pdfOutput], fileName, { type: 'application/pdf' })] })) {

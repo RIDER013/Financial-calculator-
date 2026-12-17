@@ -8,18 +8,11 @@ import { Calculator } from './screens/Calculator';
 import { History } from './screens/History';
 import { Settings } from './screens/Settings';
 import { getSavedSettings, saveSettings, clearAllHistory } from './utils/storage';
-import { runFormulaTests } from './formulas/tests';
-
 export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'history' | 'settings' | 'calculator'>('home');
   const [activeCalcId, setActiveCalcId] = useState<string | null>(null);
   const [calcInitialInputs, setCalcInitialInputs] = useState<Record<string, any> | undefined>(undefined);
   const [settings, setSettings] = useState(getSavedSettings());
-
-  // Run formula tests on mount
-  useEffect(() => {
-    runFormulaTests();
-  }, []);
 
   // Handle theme application
   useEffect(() => {
