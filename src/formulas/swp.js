@@ -1,5 +1,6 @@
 /**
  * SWP (Systematic Withdrawal Plan) calculation.
+ * Assumes monthly returns are applied before end-of-month withdrawals.
  */
 
 export function calculateSWP({ initialCorpus, monthlyWithdrawal, annualRate, tenureYears }) {
@@ -24,6 +25,7 @@ export function calculateSWP({ initialCorpus, monthlyWithdrawal, annualRate, ten
   let totalWithdrawn = 0;
   let schedule = [];
   let exhaustedMonth = null;
+  let yearWithdrawn = 0;
 
   for (let m = 1; m <= totalMonths; m++) {
     if (balance <= 0) {
@@ -31,22 +33,23 @@ export function calculateSWP({ initialCorpus, monthlyWithdrawal, annualRate, ten
       break;
     }
 
-    // Withdraw at start of month
+    // Apply monthly return before the end-of-month withdrawal.
+    const interest = balance * i;
+    balance += interest;
+
     const actualWithdrawal = Math.min(balance, withdrawal);
     balance -= actualWithdrawal;
     totalWithdrawn += actualWithdrawal;
-
-    // Apply monthly return on remaining balance
-    const interest = balance * i;
-    balance += interest;
+    yearWithdrawn += actualWithdrawal;
 
     if (m % 12 === 0 || m === totalMonths) {
       schedule.push({
         year: Math.ceil(m / 12),
         month: m,
-        withdrawal: Math.round(actualWithdrawal * 12),
+        withdrawal: Math.round(yearWithdrawn),
         balance: Math.round(Math.max(0, balance)),
       });
+      yearWithdrawn = 0;
     }
 
     if (balance <= 0 && !exhaustedMonth) {
