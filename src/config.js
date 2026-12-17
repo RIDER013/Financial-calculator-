@@ -7,7 +7,7 @@ export const CONFIG = {
     { symbol: "€", name: "Euro (EUR)", code: "EUR" },
     { symbol: "£", name: "British Pound (GBP)", code: "GBP" },
   ],
-  defaultThemeColor: "#1E3A8A", // Deep blue
+  defaultThemeColor: "#0284C7", // Sky Blue
   ppfYearlyLimit: 150000, // ₹1,50,000 max yearly deposit for PPF
   adConfig: {
     enabled: false,

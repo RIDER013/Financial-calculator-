@@ -123,26 +123,26 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
         {renderInputs(calcConfig.id, inputs, handleInputChange, errors, numberFormat)}
       </div>
 
-      {/* Result Card */}
+      {/* Result Card Highlighted with Vibrant Sky Blue */}
       {currentResult && (
-        <div className="bg-gradient-to-br from-theme-primary to-blue-700 text-white p-5 rounded-2xl shadow-lg mb-4">
-          <p className="text-xs text-blue-100 font-medium uppercase tracking-wider">{currentResult.mainTitle}</p>
-          <div className="text-3xl font-extrabold mt-1 tracking-tight">
+        <div className="bg-gradient-to-br from-sky-500 via-sky-600 to-teal-500 text-white p-5 rounded-2xl shadow-xl mb-4 border border-sky-300/50">
+          <p className="text-xs text-sky-100 font-medium uppercase tracking-wider">{currentResult.mainTitle}</p>
+          <div className="text-3xl font-extrabold mt-1 tracking-tight text-white drop-shadow-sm">
             {currentResult.isCurrency && typeof currentResult.mainValue === 'number'
               ? formatCurrency(currentResult.mainValue, currency, numberFormat)
               : currentResult.mainValue}
           </div>
           {typeof currentResult.mainValue === 'number' && currentResult.isCurrency && currentResult.mainValue > 0 && (
-            <p className="text-xs text-blue-200 mt-1">
+            <p className="text-xs text-sky-100 mt-1">
               ({formatShort(currentResult.mainValue)})
             </p>
           )}
 
           {/* Summary Items */}
-          <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-2 text-xs">
+          <div className="mt-4 pt-4 border-t border-white/25 grid grid-cols-2 gap-2 text-xs">
             {currentResult.summaryItems.map((item: any, idx: number) => (
               <div key={idx}>
-                <span className="text-blue-200 block">{item.label}</span>
+                <span className="text-sky-100 block">{item.label}</span>
                 <span className="font-semibold text-white">
                   {item.isCurrency && typeof item.value === 'number'
                     ? formatCurrency(item.value, currency, numberFormat)
@@ -156,14 +156,14 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
           <div className="mt-5 flex items-center gap-2">
             <button
               onClick={handleSave}
-              className="flex-1 bg-white/10 hover:bg-white/20 text-white font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors border border-white/20 active:scale-95"
+              className="flex-1 bg-white/15 hover:bg-white/25 text-white font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors border border-white/25 active:scale-95 shadow-sm"
             >
               {savedSuccess ? <Check size={16} className="text-emerald-300" /> : <Bookmark size={16} />}
               <span>{savedSuccess ? 'Saved!' : 'Save Result'}</span>
             </button>
             <button
               onClick={handlePDF}
-              className="flex-1 bg-white text-theme-primary font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
+              className="flex-1 bg-white text-sky-700 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all hover:bg-sky-50"
             >
               <FileText size={16} />
               <span>Export PDF</span>
