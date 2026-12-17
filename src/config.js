@@ -1,5 +1,5 @@
 export const CONFIG = {
-  appName: "FinCalc Pro",
+  appName: "Finora Calc",
   defaultCurrency: "₹",
   currencies: [
     { symbol: "₹", name: "Indian Rupee (INR)", code: "INR" },
