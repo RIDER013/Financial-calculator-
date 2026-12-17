@@ -1,0 +1,8 @@
+{
+  "name": "FinCalc Pro",
+  "description": "Mobile-first financial calculator suite for EMI, SIP, FD, PPF, GST, and more.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
