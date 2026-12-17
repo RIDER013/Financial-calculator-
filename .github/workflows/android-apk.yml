@@ -50,6 +50,48 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Generate Android launcher icons from app favicon
+        run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          source = Path("public/assets/aistudio/d10bd9b68e8a054c532bac4ac830f3152d7d1807018ea0776e3264391812828a_64c13e9d.png")
+          if not source.is_file():
+              raise SystemExit(f"App icon source not found: {source}")
+
+          image = Image.open(source).convert("RGBA")
+          if image.width != image.height:
+              side = min(image.size)
+              left = (image.width - side) // 2
+              top = (image.height - side) // 2
+              image = image.crop((left, top, left + side, top + side))
+
+          densities = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          res = Path("android/app/src/main/res")
+          for folder, size in densities.items():
+              target = res / folder
+              target.mkdir(parents=True, exist_ok=True)
+              icon = image.resize((size, size), Image.Resampling.LANCZOS)
+              icon.save(target / "ic_launcher.png", optimize=True)
+              icon.save(target / "ic_launcher_round.png", optimize=True)
+
+          # Remove generated adaptive-icon definitions so Android uses the
+          # supplied branded PNGs at every supported launcher density.
+          adaptive = res / "mipmap-anydpi-v26"
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              (adaptive / name).unlink(missing_ok=True)
+
+          print("Generated FinCalc Pro launcher icons from the existing public PNG.")
+          PY
+
       - name: Set Android API levels
         run: |
           python3 - <<'PY'
