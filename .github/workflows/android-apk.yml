@@ -69,7 +69,7 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Replace all Capacitor launcher icons with FinCalc Pro icon
+      - name: Replace all Capacitor launcher icons with Finora Calc icon
         run: |
           python3 -m pip install Pillow
           python3 - <<'PY'
@@ -79,7 +79,7 @@ jobs:
 
           source = Path("public/assets/aistudio/d10bd9b68e8a054c532bac4ac830f3152d7d1807018ea0776e3264391812828a_64c13e9d.png")
           if not source.is_file():
-              raise SystemExit(f"Confirmed FinCalc Pro icon not found: {source}")
+              raise SystemExit(f"Confirmed Finora Calc icon not found: {source}")
 
           image = Image.open(source).convert("RGBA")
           if image.width != image.height:
@@ -165,6 +165,9 @@ jobs:
               raise SystemExit("AndroidManifest.xml has no application element")
           application.set(f"{{{android_ns}}}icon", "@mipmap/ic_launcher")
           application.set(f"{{{android_ns}}}roundIcon", "@mipmap/ic_launcher_round")
+          application.set(f"{{{android_ns}}}label", "Finora Calc")
+          if application.get(f"{{{android_ns}}}label") != "Finora Calc":
+              raise SystemExit("Android application label was not set to Finora Calc")
           ET.indent(tree, space="    ")
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
@@ -177,7 +180,7 @@ jobs:
           if leftovers:
               raise SystemExit(f"Unexpected default launcher resources remain: {leftovers}")
 
-          print("FinCalc Pro custom launcher icons generated and AndroidManifest.xml updated.")
+          print("Finora Calc custom launcher icons generated and AndroidManifest.xml updated.")
           PY
 
       - name: Build debug APK
@@ -187,7 +190,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FinCalc-Pro-debug-APK
+          name: Finora-Calc-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
