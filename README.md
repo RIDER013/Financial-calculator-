@@ -11,6 +11,11 @@ A complete mobile-first financial calculator web application built with React, V
 - **History & Settings**: Save calculations to localStorage, toggle dark/light mode, Indian or international number formatting, and currency symbols.
 - **100% Private**: No permissions required (no camera, location, or login).
 
+## Calculation assumptions
+
+- **PPF:** Assumes each yearly deposit is made by 5 April and the interest rate remains constant throughout the tenure.
+- **SWP:** Assumes the monthly return is applied first, followed by the withdrawal at month-end.
+
 ---
 
 ## Getting Started
