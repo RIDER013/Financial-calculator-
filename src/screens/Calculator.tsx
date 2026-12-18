@@ -383,6 +383,17 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
           </div>
         </>
       );
+    case 'loanAffordability':
+      return (
+        <>
+          <AmountInputField label="Monthly Income" value={inputs.monthlyIncome} onChange={(v: string) => onChange('monthlyIncome', v)} error={errors.monthlyIncome} numberFormat={numberFormat} />
+          <AmountInputField label="Monthly Expenses (excluding EMIs)" value={inputs.monthlyExpenses} onChange={(v: string) => onChange('monthlyExpenses', v)} error={errors.monthlyExpenses} numberFormat={numberFormat} />
+          <AmountInputField label="Existing Monthly EMIs" value={inputs.existingEMI} onChange={(v: string) => onChange('existingEMI', v)} error={errors.existingEMI} numberFormat={numberFormat} />
+          <PercentInputField label="Expected Loan Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label="Loan Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <p className="text-xs text-theme-muted">Estimate uses a 40% income-based EMI ceiling and your remaining monthly cash flow. Actual lender eligibility may differ.</p>
+        </>
+      );
     case 'loanCompare':
       return (
         <>
