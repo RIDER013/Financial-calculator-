@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Send, Sparkles, Calculator, MessageCircle, X, Trash2 } from 'lucide-react';
+import { Bot, Send, Calculator, MessageCircle, X, Trash2 } from 'lucide-react';
 
 type Message = { role: 'assistant' | 'user'; text: string };
+type DragState = { startY: number; startHeight: number };
 
 interface AssistantProps {
   onOpenCalculator: (id: string) => void;
@@ -16,7 +17,7 @@ const suggestions = [
 
 function getReply(question: string): string {
   const q = question.toLowerCase().trim();
-  const arithmetic = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*([+*/x-])\s*(-?\d+(?:\.\d+)?)\s*=?\s*$/i);
+  const arithmetic = q.match(/^\\s*(-?\\d+(?:\\.\\d+)?)\\s*([+*/x-])\\s*(-?\\d+(?:\\.\\d+)?)\\s*=?\\s*$/i);
   if (arithmetic) {
     const left = Number(arithmetic[1]);
     const right = Number(arithmetic[3]);
@@ -25,7 +26,7 @@ function getReply(question: string): string {
     const result = operator === '+' ? left + right : operator === '-' ? left - right : operator === '*' || operator.toLowerCase() === 'x' ? left * right : left / right;
     return `Result: ${result.toLocaleString(undefined, { maximumFractionDigits: 8 })}`;
   }
-  if (/\b(hi|hello|hey|namaste)\b/.test(q)) return 'Hello! I am RIDER Assistant. Ask me about financial calculators or how to use CalcFin WRA.';
+  if (/\\b(hi|hello|hey|namaste)\\b/.test(q)) return 'Hello! I am RIDER Assistant. Ask me about financial calculators or how to use CalcFin WRA.';
   if (q.includes('emi')) return 'EMI means Equated Monthly Instalment: the fixed monthly payment toward a loan. Open EMI Calculator and enter the loan amount, annual interest rate and tenure. The result estimates your monthly EMI, total interest and total payment.';
   if (q.includes('sip')) return 'SIP means Systematic Investment Plan. It lets you invest a fixed amount regularly, often monthly. Open SIP Calculator and enter your monthly investment, expected annual return and tenure. The result is an estimate, not a guaranteed return.';
   if (q.includes('fd') || q.includes('fixed deposit')) return 'FD means Fixed Deposit. You deposit a lump sum for a chosen period and earn interest. Open FD Calculator and enter the deposit amount, interest rate and tenure. Actual bank terms and rates may differ.';
@@ -45,6 +46,8 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   const [draft, setDraft] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [sheetHeight, setSheetHeight] = useState(46);
+  const dragRef = useRef<DragState | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -69,14 +72,56 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
     setConfirmClear(false);
   };
 
+  const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    dragRef.current = { startY: event.clientY, startHeight: sheetHeight };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
+    setSheetHeight(Math.max(26, Math.min(82, dragRef.current.startHeight + deltaVh)));
+  };
+
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
+    const nextHeight = dragRef.current.startHeight + deltaVh;
+    dragRef.current = null;
+    if (nextHeight < 31) {
+      setIsOpen(false);
+      setSheetHeight(46);
+    } else {
+      setSheetHeight(nextHeight >= 62 ? 82 : 46);
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
   return (
-    <div className="fixed bottom-[76px] right-4 z-[60] flex flex-col items-end">
+    <>
       {isOpen && (
-        <section className="mb-3 w-[min(360px,calc(100vw-2rem))] h-[min(68vh,560px)] flex flex-col overflow-hidden rounded-2xl border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]">
-          <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 p-3 text-white shadow-lg">
+        <section
+          className="fixed inset-x-0 bottom-0 z-[60] mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]"
+          style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh' }}
+          aria-label="RIDER Assistant chat"
+        >
+          <div
+            className="flex shrink-0 cursor-grab touch-none justify-center bg-gradient-to-r from-sky-500 to-blue-600 py-3 active:cursor-grabbing"
+            onPointerDown={startDrag}
+            onPointerMove={moveDrag}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            role="separator"
+            aria-label="Drag to expand or collapse assistant"
+          >
+            <span className="h-1.5 w-12 rounded-full bg-white/70" />
+          </div>
+          <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 px-3 pb-3 text-white shadow-lg">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center"><Bot size={23} /></div>
-              <div><h2 className="font-bold text-sm">RIDER Assistant</h2><p className="text-[10px] opacity-80">Offline assistant · No API</p></div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white"><Bot size={23} /></div>
+              <div><h2 className="text-sm font-bold">RIDER Assistant</h2><p className="text-[10px] opacity-80">Offline assistant · No API</p></div>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => setConfirmClear(true)} disabled={messages.length === 0 && !draft.trim()} aria-label="Clear chat" title="Clear chat" className="rounded-full p-2 hover:bg-white/15 disabled:opacity-40"><Trash2 size={17} /></button>
@@ -84,7 +129,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
             </div>
           </header>
 
-          <div className="flex-1 min-h-0 space-y-3 overflow-y-auto bg-[#091629] p-3" aria-live="polite">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#091629] p-3" aria-live="polite">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-xs leading-relaxed text-slate-100">
               Hello! I am RIDER Assistant. Ask me about financial calculators or how to use CalcFin WRA.
             </div>
@@ -104,7 +149,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 border-t border-sky-400/20 bg-[#0c1b30] p-3 pb-1">
+          <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-sky-400/20 bg-[#0c1b30] p-3 pb-1">
             <button type="button" onClick={() => openCalculator('emi')} className="flex items-center justify-center gap-2 rounded-xl border border-sky-300/20 bg-white/5 py-2.5 text-xs font-semibold text-white"><Calculator size={15} /> Open EMI</button>
             <button type="button" onClick={() => openCalculator('sip')} className="flex items-center justify-center gap-2 rounded-xl border border-sky-300/20 bg-white/5 py-2.5 text-xs font-semibold text-white"><MessageCircle size={15} /> Open SIP</button>
           </div>
@@ -116,7 +161,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
           <p className="shrink-0 bg-[#0c1b30] px-3 pb-2 text-center text-[9px] text-slate-400">Local smart engine · Built-in app knowledge</p>
 
           {confirmClear && (
-            <div className="absolute inset-0 z-20 flex items-end rounded-2xl bg-black/55 p-3" role="presentation">
+            <div className="absolute inset-0 z-20 flex items-end rounded-t-[2rem] bg-black/55 p-3" role="presentation">
               <div className="w-full rounded-2xl border border-slate-500/40 bg-[#10243d] p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="clear-chat-title">
                 <h2 id="clear-chat-title" className="text-sm font-bold text-white">Clear chat history?</h2>
                 <p className="mt-2 text-xs text-slate-300">Your calculator history and settings will stay safe.</p>
@@ -129,9 +174,11 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
           )}
         </section>
       )}
-      <button type="button" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? 'Close RIDER Assistant' : 'Open RIDER Assistant'} className="flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95">
-        {isOpen ? <X size={24} /> : <Bot size={26} />}
-      </button>
-    </div>
+      {!isOpen && (
+        <button type="button" onClick={() => { setSheetHeight(46); setIsOpen(true); }} aria-label="Open RIDER Assistant" className="fixed bottom-20 right-4 z-[60] flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95">
+          <Bot size={26} />
+        </button>
+      )}
+    </>
   );
 }
