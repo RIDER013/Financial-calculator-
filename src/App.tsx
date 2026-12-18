@@ -83,7 +83,8 @@ export default function App() {
               onUpdateSettings={handleUpdateSettings}
               onClearHistory={handleClearHistory}
             />
-          )}\n</main>
+          )}
+</main>
 
         {/* Bottom Navigation Bar */}
         <nav className="absolute bottom-0 left-0 right-0 h-16 bg-theme-card border-t border-theme flex items-center justify-around px-1 z-50 shadow-lg">
@@ -98,7 +99,8 @@ export default function App() {
             label="History"
             active={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
-          />\n<NavItem
+          />
+<NavItem
             icon={SettingsIcon}
             label="Settings"
             active={activeTab === 'settings'}
