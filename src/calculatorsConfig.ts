@@ -51,8 +51,8 @@ export const CALCULATORS: Record<string, any> = {
           { label: 'Interest', value: res.totalInterest, color: '#10B981' },
         ],
         schedule: res.schedule,
-        scheduleHeaders: ['Month', 'Beginning', 'EMI', 'Principal', 'Interest', 'Ending'],
-        scheduleMapper: (row: any) => [row.month, row.beginningBalance, row.emi, row.principal, row.interest, row.endingBalance],
+        scheduleHeaders: ['Month', 'Beginning Balance', 'EMI', 'Principal', 'Interest', 'Extra Payment', 'Ending Balance'],
+        scheduleMapper: (row: any) => [row.month, row.beginningBalance, row.emi, row.principal, row.interest, row.extra, row.endingBalance],
       };
     },
   },
