@@ -55,6 +55,22 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
     if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  const closeAssistant = () => {
+    dragRef.current = null;
+    setIsDragging(false);
+    setIsOpen(false);
+    setSheetHeight(46);
+  };
+
   const sendMessage = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
@@ -95,8 +111,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
     dragRef.current = null;
     setIsDragging(false);
     if (nextHeight < 31) {
-      setIsOpen(false);
-      setSheetHeight(46);
+      closeAssistant();
     } else {
       setSheetHeight(nextHeight >= 62 ? 82 : 46);
     }
@@ -111,11 +126,13 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
             type="button"
             aria-label="Close RIDER Assistant"
             className="fixed inset-0 z-[59] cursor-default bg-black/10"
-            onClick={() => { setIsOpen(false); setSheetHeight(46); }}
+            onClick={closeAssistant}
           />
           <section
             className={`fixed inset-x-0 bottom-0 z-[60] mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)] ${isDragging ? 'transition-none' : 'transition-[height] duration-200 ease-out'}`}
             style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh' }}
+            role="dialog"
+            aria-modal="true"
             aria-label="RIDER Assistant chat"
           >
           <div
@@ -137,7 +154,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => setConfirmClear(true)} disabled={messages.length === 0 && !draft.trim()} aria-label="Clear chat" title="Clear chat" className="rounded-full p-2 hover:bg-white/15 disabled:opacity-40"><Trash2 size={17} /></button>
-              <button type="button" onClick={() => setIsOpen(false)} aria-label="Close RIDER Assistant" className="rounded-full p-1 hover:bg-white/15"><X size={20} /></button>
+              <button type="button" onClick={closeAssistant} aria-label="Close RIDER Assistant" className="rounded-full p-1 hover:bg-white/15"><X size={20} /></button>
             </div>
           </header>
 
