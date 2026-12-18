@@ -16,6 +16,15 @@ const suggestions = [
 
 function getReply(question: string): string {
   const q = question.toLowerCase();
+  const arithmetic = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*([+*/x-])\s*(-?\d+(?:\.\d+)?)\s*=?\s*$/i);
+  if (arithmetic) {
+    const left = Number(arithmetic[1]);
+    const right = Number(arithmetic[3]);
+    const operator = arithmetic[2];
+    if (operator === '/' && right === 0) return 'Division by zero is not allowed.';
+    const result = operator === '+' ? left + right : operator === '-' ? left - right : operator === '*' || operator.toLowerCase() === 'x' ? left * right : left / right;
+    return `Result: ${result.toLocaleString(undefined, { maximumFractionDigits: 8 })}`;
+  }
 
   if (/\b(hi|hello|hey|namaste)\b/.test(q)) {
     return 'Hello! I am RIDER Assistant. I can explain the app and its calculators without an internet connection. What would you like to know?';
