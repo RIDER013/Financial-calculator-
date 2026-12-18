@@ -72,7 +72,12 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   const [draft, setDraft] = useState('');
   const [isOpen, setIsOpen] = useState(false);
 
-  const openCalculator = (id: string) => {\n    setIsOpen(false);\n    onOpenCalculator(id);\n  };\n\n  const sendMessage = (text: string) => {
+  const openCalculator = (id: string) => {
+    setIsOpen(false);
+    onOpenCalculator(id);
+  };
+
+  const sendMessage = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     setMessages((current) => [
