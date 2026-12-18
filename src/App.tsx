@@ -2,7 +2,7 @@
  * Main App component with mobile phone container frame, bottom navigation, and screen router.
  */
 import React, { useState, useEffect } from 'react';
-import { Calculator as CalcIcon, Clock, Settings as SettingsIcon, Home as HomeIcon, Bot, LucideIcon } from 'lucide-react';
+import { Clock, Settings as SettingsIcon, Home as HomeIcon, LucideIcon } from 'lucide-react';
 import { Home } from './screens/Home';
 import { Calculator } from './screens/Calculator';
 import { History } from './screens/History';
@@ -10,7 +10,7 @@ import { Settings } from './screens/Settings';
 import { Assistant } from './screens/Assistant';
 import { getSavedSettings, saveSettings, clearAllHistory } from './utils/storage';
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'home' | 'history' | 'settings' | 'calculator' | 'assistant'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'history' | 'settings' | 'calculator'>('home');
   const [activeCalcId, setActiveCalcId] = useState<string | null>(null);
   const [calcInitialInputs, setCalcInitialInputs] = useState<Record<string, any> | undefined>(undefined);
   const [settings, setSettings] = useState(getSavedSettings());
@@ -83,11 +83,7 @@ export default function App() {
               onUpdateSettings={handleUpdateSettings}
               onClearHistory={handleClearHistory}
             />
-          )}
-          {activeTab === 'assistant' && (
-            <Assistant onOpenCalculator={(calcId) => handleSelectCalculator(calcId)} />
-          )}
-        </main>
+          )}\n</main>
 
         {/* Bottom Navigation Bar */}
         <nav className="absolute bottom-0 left-0 right-0 h-16 bg-theme-card border-t border-theme flex items-center justify-around px-1 z-50 shadow-lg">
@@ -102,20 +98,14 @@ export default function App() {
             label="History"
             active={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
-          />
-          <NavItem
-            icon={Bot}
-            label="RIDER"
-            active={activeTab === 'assistant'}
-            onClick={() => setActiveTab('assistant')}
-          />
-          <NavItem
+          />\n<NavItem
             icon={SettingsIcon}
             label="Settings"
             active={activeTab === 'settings'}
             onClick={() => setActiveTab('settings')}
           />
         </nav>
+        <Assistant onOpenCalculator={(calcId) => handleSelectCalculator(calcId)} />
       </div>
     </div>
   );
