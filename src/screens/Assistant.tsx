@@ -72,7 +72,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   const [draft, setDraft] = useState('');
   const [isOpen, setIsOpen] = useState(false);
 
-  const sendMessage = (text: string) => {
+  const openCalculator = (id: string) => {\n    setIsOpen(false);\n    onOpenCalculator(id);\n  };\n\n  const sendMessage = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     setMessages((current) => [
@@ -122,8 +122,8 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-3">
-        <button onClick={() => onOpenCalculator('emi')} className="flex items-center justify-center gap-2 rounded-xl border border-theme bg-theme-card py-2.5 text-xs font-semibold text-theme-main"><Calculator size={15} /> Open EMI</button>
-        <button onClick={() => onOpenCalculator('sip')} className="flex items-center justify-center gap-2 rounded-xl border border-theme bg-theme-card py-2.5 text-xs font-semibold text-theme-main"><MessageCircle size={15} /> Open SIP</button>
+        <button onClick={() => openCalculator('emi')} className="flex items-center justify-center gap-2 rounded-xl border border-theme bg-theme-card py-2.5 text-xs font-semibold text-theme-main"><Calculator size={15} /> Open EMI</button>
+        <button onClick={() => openCalculator('sip')} className="flex items-center justify-center gap-2 rounded-xl border border-theme bg-theme-card py-2.5 text-xs font-semibold text-theme-main"><MessageCircle size={15} /> Open SIP</button>
       </div>
 
       <form onSubmit={(event) => { event.preventDefault(); sendMessage(draft); }} className="flex items-center gap-2 bg-theme-card border border-theme rounded-2xl p-2">
