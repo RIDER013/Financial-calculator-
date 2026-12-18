@@ -47,6 +47,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(46);
+  const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<DragState | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -72,34 +73,34 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
     setConfirmClear(false);
   };
 
-  const startDrag = (event: React.PointerEvent<HTMLElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.closest('button, input, textarea, form, [data-no-sheet-drag="true"]')) return;
+  const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
     dragRef.current = { startY: event.clientY, startHeight: sheetHeight };
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    setIsDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
   };
 
-  const moveDrag = (event: React.PointerEvent<HTMLElement>) => {
+  const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current) return;
     const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
     setSheetHeight(Math.max(26, Math.min(82, dragRef.current.startHeight + deltaVh)));
+    event.preventDefault();
   };
 
-  const endDrag = (event: React.PointerEvent<HTMLElement>) => {
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current) return;
     const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
     const nextHeight = dragRef.current.startHeight + deltaVh;
     dragRef.current = null;
+    setIsDragging(false);
     if (nextHeight < 31) {
       setIsOpen(false);
       setSheetHeight(46);
     } else {
       setSheetHeight(nextHeight >= 62 ? 82 : 46);
     }
-    const currentTarget = event.currentTarget as HTMLElement;
-    if (currentTarget.hasPointerCapture(event.pointerId)) {
-      currentTarget.releasePointerCapture(event.pointerId);
-    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
 
   return (
@@ -113,19 +114,19 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
             onClick={() => { setIsOpen(false); setSheetHeight(46); }}
           />
           <section
-            className="fixed inset-x-0 bottom-0 z-[60] mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]"
-            style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh', touchAction: 'pan-y' }}
+            className={`fixed inset-x-0 bottom-0 z-[60] mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)] ${isDragging ? 'transition-none' : 'transition-[height] duration-200 ease-out'}`}
+            style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh' }}
             aria-label="RIDER Assistant chat"
+          >
+          <div
+            className="flex shrink-0 cursor-grab touch-none select-none justify-center bg-gradient-to-r from-sky-500 to-blue-600 py-3 active:cursor-grabbing"
+            role="separator"
+            aria-label="Drag to expand or collapse assistant"
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
-          >
-          <div
-            className="flex shrink-0 cursor-grab touch-none justify-center bg-gradient-to-r from-sky-500 to-blue-600 py-3 active:cursor-grabbing"
-            data-no-sheet-drag="true"
-            role="separator"
-            aria-label="Drag to expand or collapse assistant"
+            style={{ touchAction: 'none' }}
           >
             <span className="h-1.5 w-12 rounded-full bg-white/70" />
           </div>
