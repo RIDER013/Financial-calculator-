@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, Send, Sparkles, Calculator, MessageCircle } from 'lucide-react';
+import { Bot, Send, Sparkles, Calculator, MessageCircle, X } from 'lucide-react';
 
 type Message = { role: 'assistant' | 'user'; text: string };
 
@@ -70,6 +70,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
     { role: 'assistant', text: 'Hello! I am RIDER Assistant. Ask me about financial calculators or how to use CalcFin WRA.' },
   ]);
   const [draft, setDraft] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
 
   const sendMessage = (text: string) => {
     const trimmed = text.trim();
@@ -83,8 +84,11 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   };
 
   return (
-    <section className="min-h-screen flex flex-col px-4 pt-4 pb-24 max-w-md mx-auto">
-      <header className="flex items-center gap-3 mb-4">
+    <div className="absolute bottom-20 right-4 z-[60] flex flex-col items-end">
+      {isOpen && (
+      <section className="mb-3 w-[min(340px,calc(100vw-2rem))] h-[min(68vh,560px)] flex flex-col p-3 rounded-2xl border border-theme bg-theme-background shadow-2xl">
+      <header className="flex items-center justify-between gap-3 mb-3 shrink-0">
+        <div className="flex items-center gap-3">
         <div className="w-11 h-11 rounded-2xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 flex items-center justify-center">
           <Bot size={24} />
         </div>
@@ -92,6 +96,8 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
           <h2 className="font-bold text-lg text-theme-main">RIDER Assistant</h2>
           <p className="text-xs text-theme-muted flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Offline assistant · No API</p>
         </div>
+        </div>
+        <button type="button" onClick={() => setIsOpen(false)} aria-label="Close RIDER Assistant" className="w-8 h-8 rounded-full flex items-center justify-center text-theme-muted hover:bg-theme-card"><X size={18} /></button>
       </header>
 
       <div className="bg-theme-card border border-theme rounded-2xl p-3 mb-3">
@@ -105,7 +111,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto mb-3" aria-live="polite">
+      <div className="flex-1 min-h-0 space-y-3 overflow-y-auto mb-3" aria-live="polite">
         {messages.map((message, index) => (
           <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-sm whitespace-pre-wrap ${message.role === 'user' ? 'bg-sky-600 text-white rounded-br-md' : 'bg-theme-card border border-theme text-theme-main rounded-bl-md'}`}>
@@ -124,7 +130,12 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
         <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask RIDER Assistant..." aria-label="Message RIDER Assistant" className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm text-theme-main outline-none" />
         <button type="submit" aria-label="Send message" disabled={!draft.trim()} className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center disabled:opacity-40"><Send size={17} /></button>
       </form>
-      <p className="text-[10px] text-theme-muted text-center mt-2">Built-in answers only. Not live financial data or personal financial advice.</p>
-    </section>
+      <p className="text-[10px] text-theme-muted text-center mt-2 shrink-0">Built-in answers only. Not live financial data or personal financial advice.</p>
+      </section>
+      )}
+      <button type="button" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? 'Close RIDER Assistant' : 'Open RIDER Assistant'} className="w-14 h-14 rounded-full bg-sky-600 text-white shadow-xl flex items-center justify-center border-2 border-white/80">
+        {isOpen ? <X size={24} /> : <Bot size={26} />}
+      </button>
+    </div>
   );
 }
