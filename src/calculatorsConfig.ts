@@ -11,6 +11,7 @@ import { calculatePPF } from './formulas/ppf';
 import { calculateGST } from './formulas/gst';
 import { calculateInterest } from './formulas/interest';
 import { calculateLoanCompare } from './formulas/loanCompare';
+import { calculateLoanAffordability } from './formulas/loanAffordability';
 
 export const CALCULATORS: Record<string, any> = {
   emi: {
@@ -353,6 +354,44 @@ export const CALCULATORS: Record<string, any> = {
         schedule: res.schedule,
         scheduleHeaders: ['Year', 'Principal', 'Interest', 'Total'],
         scheduleMapper: (row: any) => [row.year, row.principal, row.interest, row.total],
+      };
+    },
+  },
+  loanAffordability: {
+    id: 'loanAffordability',
+    name: 'Loan Affordability',
+    icon: 'Wallet',
+    description: 'Estimate a manageable EMI and approximate loan amount from monthly income and expenses.',
+    defaultInputs: {
+      monthlyIncome: '',
+      monthlyExpenses: '',
+      existingEMI: '',
+      annualRate: '',
+      tenureYears: '',
+    },
+    calculate: (inputs: any) => {
+      const res = calculateLoanAffordability({
+        monthlyIncome: Number(inputs.monthlyIncome || 0),
+        monthlyExpenses: Number(inputs.monthlyExpenses || 0),
+        existingEMI: Number(inputs.existingEMI || 0),
+        annualRate: Number(inputs.annualRate || 0),
+        tenureYears: Number(inputs.tenureYears || 0),
+      });
+      return {
+        mainTitle: 'Affordable Monthly EMI (Estimate)',
+        mainValue: res.affordableEMI,
+        isCurrency: true,
+        summaryItems: [
+          { label: 'Approx. Loan Amount', value: res.loanAmount, isCurrency: true },
+          { label: 'Income-Based EMI Limit', value: res.incomeBasedLimit, isCurrency: true },
+          { label: 'Available Monthly Surplus', value: res.monthlySurplus, isCurrency: true },
+          { label: 'Existing EMI', value: Number(inputs.existingEMI || 0), isCurrency: true },
+          { label: 'Tenure', value: res.months + ' months' },
+        ],
+        chartData: [],
+        schedule: [],
+        scheduleHeaders: [],
+        scheduleMapper: () => [],
       };
     },
   },
