@@ -72,18 +72,20 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
     setConfirmClear(false);
   };
 
-  const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+  const startDrag = (event: React.PointerEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('button, input, textarea, form, [data-no-sheet-drag="true"]')) return;
     dragRef.current = { startY: event.clientY, startHeight: sheetHeight };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   };
 
-  const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+  const moveDrag = (event: React.PointerEvent<HTMLElement>) => {
     if (!dragRef.current) return;
     const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
     setSheetHeight(Math.max(26, Math.min(82, dragRef.current.startHeight + deltaVh)));
   };
 
-  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+  const endDrag = (event: React.PointerEvent<HTMLElement>) => {
     if (!dragRef.current) return;
     const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
     const nextHeight = dragRef.current.startHeight + deltaVh;
@@ -94,25 +96,34 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
     } else {
       setSheetHeight(nextHeight >= 62 ? 82 : 46);
     }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    const currentTarget = event.currentTarget as HTMLElement;
+    if (currentTarget.hasPointerCapture(event.pointerId)) {
+      currentTarget.releasePointerCapture(event.pointerId);
     }
   };
 
   return (
     <>
       {isOpen && (
-        <section
-          className="fixed inset-x-0 bottom-0 z-[60] mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]"
-          style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh' }}
-          aria-label="RIDER Assistant chat"
-        >
-          <div
-            className="flex shrink-0 cursor-grab touch-none justify-center bg-gradient-to-r from-sky-500 to-blue-600 py-3 active:cursor-grabbing"
+        <>
+          <button
+            type="button"
+            aria-label="Close RIDER Assistant"
+            className="fixed inset-0 z-[59] cursor-default bg-black/10"
+            onClick={() => { setIsOpen(false); setSheetHeight(46); }}
+          />
+          <section
+            className="fixed inset-x-0 bottom-0 z-[60] mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]"
+            style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh', touchAction: 'pan-y' }}
+            aria-label="RIDER Assistant chat"
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
+          >
+          <div
+            className="flex shrink-0 cursor-grab touch-none justify-center bg-gradient-to-r from-sky-500 to-blue-600 py-3 active:cursor-grabbing"
+            data-no-sheet-drag="true"
             role="separator"
             aria-label="Drag to expand or collapse assistant"
           >
@@ -172,7 +183,8 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
               </div>
             </div>
           )}
-        </section>
+          </section>
+        </>
       )}
       {!isOpen && (
         <button type="button" onClick={() => { setSheetHeight(46); setIsOpen(true); }} aria-label="Open RIDER Assistant" className="fixed bottom-20 right-4 z-[60] flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95">
