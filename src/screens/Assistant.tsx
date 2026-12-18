@@ -49,6 +49,9 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   const [sheetHeight, setSheetHeight] = useState(46);
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<DragState | null>(null);
+  const sheetRef = useRef<HTMLElement | null>(null);
+  const dragRafRef = useRef<number | null>(null);
+  const pendingHeightRef = useRef(46);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -65,6 +68,10 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   }, [isOpen]);
 
   const closeAssistant = () => {
+    if (dragRafRef.current !== null) {
+      window.cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
     dragRef.current = null;
     setIsDragging(false);
     setIsOpen(false);
@@ -92,6 +99,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
     dragRef.current = { startY: event.clientY, startHeight: sheetHeight };
+    pendingHeightRef.current = sheetHeight;
     setIsDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
     event.preventDefault();
@@ -100,14 +108,26 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
   const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current) return;
     const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
-    setSheetHeight(Math.max(26, Math.min(82, dragRef.current.startHeight + deltaVh)));
+    pendingHeightRef.current = Math.max(26, Math.min(82, dragRef.current.startHeight + deltaVh));
+    if (dragRafRef.current === null) {
+      dragRafRef.current = window.requestAnimationFrame(() => {
+        if (sheetRef.current && dragRef.current) {
+          sheetRef.current.style.height = `${pendingHeightRef.current}dvh`;
+        }
+        dragRafRef.current = null;
+      });
+    }
     event.preventDefault();
   };
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current) return;
     const deltaVh = ((dragRef.current.startY - event.clientY) / window.innerHeight) * 100;
-    const nextHeight = dragRef.current.startHeight + deltaVh;
+    const nextHeight = Math.max(26, Math.min(82, dragRef.current.startHeight + deltaVh));
+    if (dragRafRef.current !== null) {
+      window.cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
     dragRef.current = null;
     setIsDragging(false);
     if (nextHeight < 31) {
@@ -129,6 +149,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
             onClick={closeAssistant}
           />
           <section
+            ref={sheetRef}
             className={`fixed inset-x-0 bottom-0 z-[60] mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)] ${isDragging ? 'transition-none' : 'transition-[height] duration-200 ease-out'}`}
             style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh' }}
             role="dialog"
