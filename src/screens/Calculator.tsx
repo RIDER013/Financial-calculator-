@@ -249,6 +249,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
           <AmountInputField label="Monthly Withdrawal" value={inputs.monthlyWithdrawal} onChange={(v: string) => onChange('monthlyWithdrawal', v)} error={errors.monthlyWithdrawal} numberFormat={numberFormat} />
           <PercentInputField label="Expected Return Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <p className="text-xs text-theme-muted">Estimate assumes the monthly return is applied first, then the withdrawal is taken at month-end.</p>
         </>
       );
     case 'lumpsum':
