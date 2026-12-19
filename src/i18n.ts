@@ -112,6 +112,12 @@ const translations: Record<AppLanguage, Record<string, string>> = {
     "US Dollar (USD)": "अमेरिकी डॉलर (USD)",
     "Euro (EUR)": "यूरो (EUR)",
     "British Pound (GBP)": "ब्रिटिश पाउंड (GBP)",
+    "Close Assistant": "सहायक बंद करें",
+    "Message Assistant": "सहायक को संदेश भेजें",
+    "Send message": "संदेश भेजें",
+    "Open Assistant": "सहायक खोलें",
+    "Assistant chat": "सहायक चैट",
+    "Drag to expand or collapse assistant": "सहायक को बड़ा या छोटा करने के लिए खींचें",
   },
   mr: {
     "Home": "मुख्यपृष्ठ",
@@ -226,7 +232,13 @@ const translations: Record<AppLanguage, Record<string, string>> = {
     "Indian Rupee (INR)": "भारतीय रुपया (INR)",
     "US Dollar (USD)": "अमेरिकन डॉलर (USD)",
     "Euro (EUR)": "युरो (EUR)",
-    "British Pound (GBP)": "ब्रिटिश पौंड (GBP)",
+    "British Pound (GBP)": "ब्रिटिश पौंड (GBP)",    "Close Assistant": "सहाय्यक बंद करा",
+    "Message Assistant": "सहाय्यकाला संदेश पाठवा",
+    "Send message": "संदेश पाठवा",
+    "Open Assistant": "सहाय्यक उघडा",
+    "Assistant chat": "सहाय्यक चॅट",
+    "Drag to expand or collapse assistant": "सहाय्यक मोठा किंवा लहान करण्यासाठी ओढा",
+
   }
 };
 
