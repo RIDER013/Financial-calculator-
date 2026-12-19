@@ -80,7 +80,7 @@ function localizeAssistantReply(reply: string, language: AppLanguage): string {
   return (language === 'mr' ? mr : hi)[reply] || reply;
 }
 
-export function Assistant({ onOpenCalculator, language }: AssistantProps) {\n  const t = (value: string) => translate(value, language);
+export function Assistant({ onOpenCalculator, language }: AssistantProps) {
   const t = (value: string) => translate(value, language);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
