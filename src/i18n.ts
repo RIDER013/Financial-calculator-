@@ -31,6 +31,11 @@ const translations: Record<AppLanguage, Record<string, string>> = {
     'Open EMI':'EMI खोलें','Open SIP':'SIP खोलें','Ask Assistant...':'सहायक से पूछें...','Local smart engine · Built-in app knowledge':'स्थानीय स्मार्ट इंजन · ऐप में उपलब्ध जानकारी',
     'Clear chat history?':'चैट इतिहास साफ़ करें?','Your calculator history and settings will stay safe.':'आपका कैलकुलेटर इतिहास और सेटिंग्स सुरक्षित रहेंगी।','Cancel':'रद्द करें','Clear chat':'चैट साफ़ करें',
     'Calculation Report:':'गणना रिपोर्ट:','Date:':'दिनांक:','Inputs Summary':'इनपुट सारांश','Results':'परिणाम','Breakdown Schedule':'विवरण तालिका'
+    "A high-performance mobile-first financial calculator suite designed for fast, accurate local computations.":"तेज़ और सटीक स्थानीय गणनाओं के लिए बनाया गया मोबाइल वित्तीय कैलकुलेटर संग्रह।",
+    "Indian Rupee (INR)":"भारतीय रुपया (INR)",
+    "US Dollar (USD)":"अमेरिकी डॉलर (USD)",
+    "Euro (EUR)":"यूरो (EUR)",
+    "British Pound (GBP)":"ब्रिटिश पाउंड (GBP)",
   },
   mr: {
     'Home':'मुख्यपृष्ठ','History':'इतिहास','Settings':'सेटिंग्ज','Assistant':'सहाय्यक','Customize your app preferences':'अॅपच्या पसंती बदला',
@@ -60,7 +65,12 @@ const translations: Record<AppLanguage, Record<string, string>> = {
     'Offline assistant · No API':'ऑफलाइन सहाय्यक · API नाही','SUGGESTED QUESTIONS':'सुचवलेले प्रश्न','What is EMI?':'EMI म्हणजे काय?','Explain SIP and FD':'SIP आणि FD समजावून सांगा','How do I use the PPF calculator?':'PPF कॅल्क्युलेटर कसा वापरायचा?','Which calculators are available?':'कोणते कॅल्क्युलेटर उपलब्ध आहेत?',
     'Open EMI':'EMI उघडा','Open SIP':'SIP उघडा','Ask Assistant...':'सहाय्यकाला विचारा...','Local smart engine · Built-in app knowledge':'स्थानिक स्मार्ट इंजिन · अॅपमधील माहिती',
     'Clear chat history?':'चॅट इतिहास साफ करायचा?','Your calculator history and settings will stay safe.':'तुमचा कॅल्क्युलेटर इतिहास आणि सेटिंग्ज सुरक्षित राहतील.','Cancel':'रद्द करा','Clear chat':'चॅट साफ करा',
-    'Calculation Report:':'गणना अहवाल:','Date:':'दिनांक:','Inputs Summary':'इनपुट सारांश','Results':'निकाल','Breakdown Schedule':'तपशील तक्ता'
+    'Calculation Report:':'गणना अहवाल:','Date:':'दिनांक:','Inputs Summary':'इनपुट सारांश','Results':'निकाल','Breakdown Schedule':'तपशील तक्ता'    "A high-performance mobile-first financial calculator suite designed for fast, accurate local computations.":"जलद आणि अचूक स्थानिक गणनांसाठी तयार केलेला मोबाइल आर्थिक कॅल्क्युलेटर संच.",
+    "Indian Rupee (INR)":"भारतीय रुपया (INR)",
+    "US Dollar (USD)":"अमेरिकन डॉलर (USD)",
+    "Euro (EUR)":"युरो (EUR)",
+    "British Pound (GBP)":"ब्रिटिश पौंड (GBP)",
+
   }
 };
 
