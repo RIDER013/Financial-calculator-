@@ -9,6 +9,7 @@ import { History } from './screens/History';
 import { Settings } from './screens/Settings';
 import { Assistant } from './screens/Assistant';
 import { getSavedSettings, saveSettings, clearAllHistory } from './utils/storage';
+import { translate } from './i18n';
 export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'history' | 'settings' | 'calculator'>('home');
   const [activeCalcId, setActiveCalcId] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export default function App() {
         {/* Main Content Area */}
         <main className="flex-1 overflow-y-auto">
           {activeTab === 'home' && (
-            <Home onSelectCalculator={handleSelectCalculator} />
+            <Home onSelectCalculator={handleSelectCalculator} language={settings.language || 'en'} />
           )}
           {activeTab === 'calculator' && activeCalcId && (
             <Calculator
@@ -68,6 +69,7 @@ export default function App() {
               onBack={() => setActiveTab('home')}
               currency={settings.currency}
               numberFormat={settings.numberFormat}
+              language={settings.language || 'en'}
             />
           )}
           {activeTab === 'history' && (
@@ -75,6 +77,7 @@ export default function App() {
               onReopen={(calcId, inputs) => handleSelectCalculator(calcId, inputs)}
               currency={settings.currency}
               numberFormat={settings.numberFormat}
+              language={settings.language || 'en'}
             />
           )}
           {activeTab === 'settings' && (
@@ -82,6 +85,7 @@ export default function App() {
               settings={settings}
               onUpdateSettings={handleUpdateSettings}
               onClearHistory={handleClearHistory}
+              language={settings.language || 'en'}
             />
           )}
 </main>
@@ -90,24 +94,24 @@ export default function App() {
         <nav className="absolute bottom-0 left-0 right-0 h-16 bg-theme-card border-t border-theme flex items-center justify-around px-1 z-50 shadow-lg">
           <NavItem
             icon={HomeIcon}
-            label="Home"
+            label={translate("Home", settings.language || "en")}
             active={activeTab === 'home'}
             onClick={() => setActiveTab('home')}
           />
           <NavItem
             icon={Clock}
-            label="History"
+            label={translate("History", settings.language || "en")}
             active={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
           />
 <NavItem
             icon={SettingsIcon}
-            label="Settings"
+            label={translate("Settings", settings.language || "en")}
             active={activeTab === 'settings'}
             onClick={() => setActiveTab('settings')}
           />
         </nav>
-        <Assistant onOpenCalculator={(calcId) => handleSelectCalculator(calcId)} />
+        <Assistant onOpenCalculator={(calcId) => handleSelectCalculator(calcId)} language={settings.language || 'en'} />
       </div>
     </div>
   );
