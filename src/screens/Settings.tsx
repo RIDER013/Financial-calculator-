@@ -72,7 +72,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
                 }`}
               >
                 <Icon size={14} />
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </button>
             );
           })}
@@ -95,7 +95,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
                   active ? 'bg-theme-primary text-white border-transparent shadow-sm' : 'bg-theme-surface border-theme text-theme-main'
                 }`}
               >
-                <span>{curr.name}</span>
+                <span>{t(curr.name)}</span>
                 <span className="font-bold text-sm">{curr.symbol}</span>
               </button>
             );
@@ -122,8 +122,8 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
                   active ? 'bg-theme-primary text-white border-transparent shadow-sm' : 'bg-theme-surface border-theme text-theme-main'
                 }`}
               >
-                <div className="font-semibold">{item.label}</div>
-                <div className={`text-[10px] mt-0.5 ${active ? 'text-blue-100' : 'text-theme-muted'}`}>{item.desc}</div>
+                <div className="font-semibold">{t(item.label)}</div>
+                <div className={`text-[10px] mt-0.5 ${active ? 'text-blue-100' : 'text-theme-muted'}`}>{t(item.desc)}</div>
               </button>
             );
           })}
