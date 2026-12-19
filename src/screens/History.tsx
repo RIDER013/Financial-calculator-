@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Trash2, ArrowRight, Clock, Calculator as CalcIcon } from 'lucide-react';
 import { getSavedHistory, deleteHistoryItem, clearAllHistory } from '../utils/storage';
 import { formatCurrency } from '../utils/formatNumber';
+import { translate, AppLanguage } from '../i18n';
 
 interface HistoryItem {
   id: string;
@@ -20,9 +21,11 @@ interface HistoryProps {
   onReopen: (calcId: string, inputs: Record<string, any>) => void;
   currency: string;
   numberFormat: string;
+  language: AppLanguage;
 }
 
-export function History({ onReopen, currency, numberFormat }: HistoryProps) {
+export function History({ onReopen, currency, numberFormat, language }: HistoryProps) {
+  const t = (value: string) => translate(value, language);
   const [history, setHistory] = useState<HistoryItem[]>([]);
 
   useEffect(() => {
@@ -46,15 +49,15 @@ export function History({ onReopen, currency, numberFormat }: HistoryProps) {
     <div className="pb-28 px-4 pt-4 max-w-md mx-auto">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="font-bold text-lg text-theme-main">Saved History</h2>
-          <p className="text-xs text-theme-muted">Access your previous calculations</p>
+          <h2 className="font-bold text-lg text-theme-main">{t('Saved History')}</h2>
+          <p className="text-xs text-theme-muted">{t('Access your previous calculations')}</p>
         </div>
         {history.length > 0 && (
           <button
             onClick={handleClearAll}
             className="text-xs text-red-500 font-medium hover:underline flex items-center gap-1 bg-red-500/10 px-3 py-1.5 rounded-xl active:scale-95"
           >
-            <Trash2 size={14} /> Clear All
+            <Trash2 size={14} /> {t('Clear All')}
           </button>
         )}
       </div>
@@ -64,8 +67,8 @@ export function History({ onReopen, currency, numberFormat }: HistoryProps) {
           <div className="w-12 h-12 rounded-full bg-blue-500/10 text-theme-primary flex items-center justify-center mx-auto mb-3">
             <Clock size={24} />
           </div>
-          <h3 className="font-semibold text-sm text-theme-main">No saved calculations yet</h3>
-          <p className="text-xs text-theme-muted mt-1">Tap "Save Result" on any calculator screen to store it here.</p>
+          <h3 className="font-semibold text-sm text-theme-main">{t('No saved calculations yet')}</h3>
+          <p className="text-xs text-theme-muted mt-1">{t('Tap "Save Result" on any calculator screen to store it here.')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -80,7 +83,7 @@ export function History({ onReopen, currency, numberFormat }: HistoryProps) {
                   <span className="w-7 h-7 rounded-lg bg-blue-500/10 text-theme-primary flex items-center justify-center">
                     <CalcIcon size={14} />
                   </span>
-                  <span className="font-semibold text-sm text-theme-main">{item.calculatorName}</span>
+                  <span className="font-semibold text-sm text-theme-main">{t(item.calculatorName)}</span>
                 </div>
                 <div className="text-xs font-bold text-theme-primary pl-9">
                   {item.isCurrency && typeof item.mainResult === 'number'
@@ -96,7 +99,7 @@ export function History({ onReopen, currency, numberFormat }: HistoryProps) {
                 <button
                   onClick={(e) => handleDelete(item.id, e)}
                   className="p-2 text-theme-muted hover:text-red-500 rounded-lg hover:bg-red-500/10 transition-colors"
-                  title="Delete"
+                  title={t("Delete")}
                 >
                   <Trash2 size={16} />
                 </button>
