@@ -73,3 +73,14 @@ The project already includes Capacitor configuration and the Android platform wo
 
 ### Build with GitHub Actions
 The included workflow at `.github/workflows/android-apk.yml` runs automatically when changes are pushed to the `main` branch, or can be started manually from the Actions tab. It builds and verifies a **debug APK**, then uploads it as a workflow artifact.
+
+---
+
+## Version 1.1.0 — Changelog
+
+- Fixed PDF export: rupee amounts now print correctly as "Rs.".
+- Added the Loan Affordability calculator (11 calculators in total).
+- Added an offline, rule-based Assistant for calculator explanations and basic arithmetic.
+- Documented the PPF and SWP calculation assumptions.
+- Improved the visibility of the EMI amortization schedule.
+- Updated this README with reskinning and build instructions.
