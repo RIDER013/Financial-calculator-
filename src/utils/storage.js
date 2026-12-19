@@ -8,6 +8,7 @@ const SETTINGS_KEY = 'finora_settings_v1';
 export const defaultSettings = {
   theme: 'system', // 'light' | 'dark' | 'system'
   currency: '₹',
+  language: 'en',
   numberFormat: 'indian', // 'indian' | 'international'
 };
 
