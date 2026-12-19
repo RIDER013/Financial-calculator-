@@ -4,6 +4,7 @@
 import React from 'react';
 import { CALCULATORS } from '../calculatorsConfig';
 import { CONFIG } from '../config';
+import { translate, AppLanguage } from '../i18n';
 
 const imageIconMap: Record<string, string> = {
   emi: '/src/assets/images/emi_calculator_icon_1797480733122.webp',
@@ -20,9 +21,11 @@ const imageIconMap: Record<string, string> = {
 
 interface HomeProps {
   onSelectCalculator: (id: string, inputs?: any) => void;
+  language: AppLanguage;
 }
 
-export function Home({ onSelectCalculator }: HomeProps) {
+export function Home({ onSelectCalculator, language }: HomeProps) {
+  const t = (value: string) => translate(value, language);
   const calculatorsList = Object.values(CALCULATORS);
 
   return (
@@ -31,7 +34,7 @@ export function Home({ onSelectCalculator }: HomeProps) {
       <div className="mb-6 bg-gradient-to-r from-sky-600 to-emerald-600 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{CONFIG.appName}</h1>
-          <p className="text-sm text-sky-100 mt-1">Smart financial calculators for your pocket</p>
+          <p className="text-sm text-sky-100 mt-1">{t('Smart financial calculators for your pocket')}</p>
         </div>
         <div className="grid grid-cols-2 gap-1 px-1.5 py-1 shrink-0">
           <span className="w-7 h-7 flex items-center justify-center font-extrabold text-sm text-white drop-shadow">₹</span>
@@ -64,7 +67,7 @@ export function Home({ onSelectCalculator }: HomeProps) {
                 />
               </div>
               <div>
-                <h3 className="font-semibold text-sm text-sky-950 dark:text-zinc-100">{calc.name}</h3>
+                <h3 className="font-semibold text-sm text-sky-950 dark:text-zinc-100">{t(calc.name)}</h3>
               </div>
             </button>
           );
