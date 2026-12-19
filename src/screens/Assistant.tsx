@@ -221,7 +221,7 @@ export function Assistant({ onOpenCalculator, language }: AssistantProps) {
 
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#091629] p-3" aria-live="polite">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-xs leading-relaxed text-slate-100">
-              {t('Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.')}
+              {localizeAssistantReply('Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.', language)}
             </div>
             {messages.map((message, index) => (
               <div key={index} className={message.role === 'user' ? 'ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-sky-600 p-3 text-xs leading-relaxed text-white' : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-xs leading-relaxed text-slate-100'}>
