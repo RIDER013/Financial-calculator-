@@ -5,10 +5,11 @@ A complete mobile-first financial calculator web application built with React, V
 ---
 
 ## Features
-- **10 Calculators**: EMI, SIP, SWP, Lumpsum, FD, RD, PPF, GST, Interest (Simple & Compound), and Loan Compare.
+- **11 Calculators**: EMI, SIP, SWP, Lumpsum, FD, RD, PPF, GST, Interest (Simple & Compound), Loan Affordability, and Loan Compare.
 - **Pure Formulas & Tests**: Accurate calculations with automated verification tests (`src/formulas/tests.js`).
 - **Export & Share**: Generate PDF reports with jsPDF and share via Capacitor native Share/Filesystem or Web Share API / download.
 - **History & Settings**: Save calculations to localStorage, toggle dark/light mode, Indian or international number formatting, and currency symbols.
+- **Offline Assistant**: A built-in rule-based Assistant explains calculator topics and solves basic arithmetic without an AI API.
 - **100% Private**: No permissions required (no camera, location, or login).
 
 ## Calculation assumptions
@@ -41,7 +42,7 @@ npm run build
 
 ## How to Reskin & Configure
 
-### Reskinming Colors
+### Reskinning Colors
 Open `src/theme.css` and modify the CSS variables (`--color-primary`, `--color-background`, etc.) for both `:root` (light mode) and `.dark` (dark mode).
 
 ### Changing App Name, App ID, and AdMob ID
@@ -53,25 +54,22 @@ Open `src/theme.css` and modify the CSS variables (`--color-primary`, `--color-b
 
 ## How to Build the Android APK
 
-1. Initialize and build the web app:
+The project already includes Capacitor configuration and the Android platform workflow.
+
+### Build locally
+1. Build the web application:
    ```bash
    npm run build
    ```
-2. Install Capacitor and add Android platform:
+2. Sync the web assets to Android:
    ```bash
-   npm install @capacitor/core @capacitor/cli @capacitor/android
-   npx cap init
+   npx cap sync android
    ```
-3. Add the Android platform:
-   ```bash
-   npx cap add android
-   ```
-4. Sync web assets to Android:
-   ```bash
-   npx cap sync
-   ```
-5. Open Android Studio to build and generate the signed APK:
+3. Open Android Studio:
    ```bash
    npx cap open android
    ```
    In Android Studio, go to **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+
+### Build with GitHub Actions
+The included workflow at `.github/workflows/android-apk.yml` runs automatically when changes are pushed to the `main` branch, or can be started manually from the Actions tab. It builds and verifies a **debug APK**, then uploads it as a workflow artifact.

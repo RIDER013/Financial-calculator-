@@ -7,6 +7,8 @@ import { calculateLumpsum } from './lumpsum';
 import { calculateGST } from './gst';
 import { calculateSWP } from './swp';
 import { calculatePPF } from './ppf';
+import { calculateLoanAffordability } from './loanAffordability';
+import { getReply } from '../screens/Assistant';
 
 export function runFormulaTests() {
   const results = [];
@@ -41,6 +43,23 @@ export function runFormulaTests() {
   const ppfMinRes = calculatePPF({ yearlyDeposit: 499, annualRate: 7.1, tenureYears: 15 });
   const ppfMinPassed = ppfMinRes.maturityValue === 0 && ppfMinRes.schedule.length === 0;
   results.push({ name: 'PPF minimum deposit validation (below ₹500)', passed: ppfMinPassed, got: ppfMinRes.maturityValue, expected: 0 });
+
+  const affordabilityRes = calculateLoanAffordability({ monthlyIncome: 100000, monthlyExpenses: 40000, existingEMI: 5000, annualRate: 9, tenureYears: 20 });
+  const affordabilityPassed = affordabilityRes.affordableEMI === 35000 &&
+    Math.abs(affordabilityRes.loanAmount - 3890073) <= 1;
+  results.push({ name: 'Loan Affordability Test (100K income, 40K expenses, 5K existing EMI, 9%, 20Y)', passed: affordabilityPassed, got: affordabilityRes, expected: { affordableEMI: 35000, loanAmount: 3890073 } });
+
+  const arithmeticReply = getReply('2+2');
+  results.push({ name: 'Assistant arithmetic reply', passed: arithmeticReply === 'Result: 4', got: arithmeticReply, expected: 'Result: 4' });
+
+  const greetingReply = getReply('hi');
+  results.push({ name: 'Assistant greeting reply', passed: greetingReply === 'Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.', got: greetingReply, expected: 'Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.' });
+
+  const creditCardReply = getReply('What is a credit card?');
+  results.push({ name: 'Assistant whole-word RD matching', passed: !creditCardReply.startsWith('RD means'), got: creditCardReply, expected: 'Must not return the RD answer' });
+
+  const affordabilityReply = getReply('loan affordability');
+  results.push({ name: 'Assistant Loan Affordability reply', passed: affordabilityReply.includes('40%') && affordabilityReply.includes('Loan Affordability calculator'), got: affordabilityReply, expected: 'Affordability guidance with calculator direction' });
 
   const allPassed = results.every(r => r.passed);
   console.log('Formula Test Suite Results:', results);

@@ -1,6 +1,6 @@
 {
-  "name": "Calculation Financial with RIDER Assistant",
-  "description": "Calculation Financial with RIDER Assistant — mobile-first financial calculator suite for EMI, SIP, FD, PPF, GST, and more.",
+  "name": "Finora Calc",
+  "description": "Finora Calc — mobile-first financial calculator suite for EMI, SIP, FD, PPF, GST, and more.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

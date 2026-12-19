@@ -1,5 +1,5 @@
 export const CONFIG = {
-  appName: "CalcFin WRA",
+  appName: "Finora Calc",
   defaultCurrency: "₹",
   currencies: [
     { symbol: "₹", name: "Indian Rupee (INR)", code: "INR" },

@@ -15,9 +15,10 @@ const suggestions = [
   'Which calculators are available?',
 ];
 
-function getReply(question: string): string {
+export function getReply(question: string): string {
   const q = question.toLowerCase().trim();
-  const arithmetic = q.match(/^\\s*(-?\\d+(?:\\.\\d+)?)\\s*([+*/x-])\\s*(-?\\d+(?:\\.\\d+)?)\\s*=?\\s*$/i);
+  const hasWord = (text: string, word: string) => new RegExp('\\b' + word + '\\b').test(text);
+  const arithmetic = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*([+*/x-])\s*(-?\d+(?:\.\d+)?)\s*=?\s*$/i);
   if (arithmetic) {
     const left = Number(arithmetic[1]);
     const right = Number(arithmetic[3]);
@@ -26,19 +27,20 @@ function getReply(question: string): string {
     const result = operator === '+' ? left + right : operator === '-' ? left - right : operator === '*' || operator.toLowerCase() === 'x' ? left * right : left / right;
     return `Result: ${result.toLocaleString(undefined, { maximumFractionDigits: 8 })}`;
   }
-  if (/\\b(hi|hello|hey|namaste)\\b/.test(q)) return 'Hello! I am RIDER Assistant. Ask me about financial calculators or how to use CalcFin WRA.';
-  if (q.includes('emi')) return 'EMI means Equated Monthly Instalment: the fixed monthly payment toward a loan. Open EMI Calculator and enter the loan amount, annual interest rate and tenure. The result estimates your monthly EMI, total interest and total payment.';
-  if (q.includes('sip')) return 'SIP means Systematic Investment Plan. It lets you invest a fixed amount regularly, often monthly. Open SIP Calculator and enter your monthly investment, expected annual return and tenure. The result is an estimate, not a guaranteed return.';
-  if (q.includes('fd') || q.includes('fixed deposit')) return 'FD means Fixed Deposit. You deposit a lump sum for a chosen period and earn interest. Open FD Calculator and enter the deposit amount, interest rate and tenure. Actual bank terms and rates may differ.';
-  if (q.includes('ppf')) return 'PPF means Public Provident Fund, a long-term government-backed savings scheme in India. Open PPF Calculator and enter the yearly deposit, interest rate and tenure. Verify current official rates and rules.';
-  if (q.includes('gst')) return 'The GST Calculator can add GST to an amount or extract GST from a GST-inclusive amount. Open GST Calculator, enter the amount and choose the rate and calculation mode.';
-  if (q.includes('swp')) return 'SWP means Systematic Withdrawal Plan. It estimates regular withdrawals from an investment corpus. Use the SWP Calculator and enter the starting corpus, monthly withdrawal, expected return and tenure.';
-  if (q.includes('rd') || q.includes('recurring deposit')) return 'RD means Recurring Deposit. You deposit a fixed amount regularly, usually every month. Use the RD Calculator with monthly deposit, annual interest rate and tenure.';
+  if (/\b(hi|hello|hey|namaste)\b/.test(q)) return 'Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.';
+  if (hasWord(q, 'emi')) return 'EMI means Equated Monthly Instalment: the fixed monthly payment toward a loan. Open EMI Calculator and enter the loan amount, annual interest rate and tenure. The result estimates your monthly EMI, total interest and total payment.';
+  if (hasWord(q, 'sip')) return 'SIP means Systematic Investment Plan. It lets you invest a fixed amount regularly, often monthly. Open SIP Calculator and enter your monthly investment, expected annual return and tenure. The result is an estimate, not a guaranteed return.';
+  if (hasWord(q, 'fd') || q.includes('fixed deposit')) return 'FD means Fixed Deposit. You deposit a lump sum for a chosen period and earn interest. Open FD Calculator and enter the deposit amount, interest rate and tenure. Actual bank terms and rates may differ.';
+  if (hasWord(q, 'ppf')) return 'PPF means Public Provident Fund, a long-term government-backed savings scheme in India. Open PPF Calculator and enter the yearly deposit, interest rate and tenure. Verify current official rates and rules.';
+  if (hasWord(q, 'gst')) return 'The GST Calculator can add GST to an amount or extract GST from a GST-inclusive amount. Open GST Calculator, enter the amount and choose the rate and calculation mode.';
+  if (hasWord(q, 'swp')) return 'SWP means Systematic Withdrawal Plan. It estimates regular withdrawals from an investment corpus. Use the SWP Calculator and enter the starting corpus, monthly withdrawal, expected return and tenure.';
+  if (hasWord(q, 'rd') || q.includes('recurring deposit')) return 'RD means Recurring Deposit. You deposit a fixed amount regularly, usually every month. Use the RD Calculator with monthly deposit, annual interest rate and tenure.';
   if (q.includes('loan compare') || q.includes('compare loan')) return 'Loan Compare lets you enter the principal, rate and tenure for two loans and compare their estimated EMI and interest costs.';
-  if (q.includes('calculator') || q.includes('available') || q.includes('features')) return 'CalcFin WRA includes EMI, SIP, SWP, Lumpsum, FD, RD, PPF, GST, Interest and Loan Compare calculators.';
+  if (q.includes('affordab') || q.includes('how much loan') || q.includes('eligib')) return 'The Loan Affordability calculator estimates a cautious EMI using your monthly income, expenses and existing EMIs. It applies a 40% income limit and also checks your real monthly surplus. Open the Loan Affordability calculator to estimate a manageable EMI and approximate loan amount.';
+  if (q.includes('calculator') || q.includes('available') || q.includes('features')) return 'Finora Calc includes 11 calculators: EMI, SIP, SWP, Lumpsum, FD, RD, PPF, GST, Interest, Loan Affordability and Loan Compare.';
   if (q.includes('how') && (q.includes('use') || q.includes('start'))) return 'Go to Home, choose the calculator you need, enter the requested values and review the estimate. You can save a result or export it as a PDF where those options are available.';
-  if (q.includes('help') || q.includes('what can you do')) return 'I can explain EMI, SIP, FD, PPF, RD, SWP, GST and other calculators, solve basic arithmetic, and guide you around CalcFin WRA. I work offline with built-in answers, so I cannot answer every open-ended question.';
-  return 'I do not have a built-in answer for that yet. Try asking about EMI, SIP, FD, PPF, RD, SWP, GST, Loan Compare, or how to use CalcFin WRA. I work offline and do not send your message to an AI API.';
+  if (q.includes('help') || q.includes('what can you do')) return 'I can explain EMI, SIP, FD, PPF, RD, SWP, GST and other calculators, solve basic arithmetic, and guide you around Finora Calc. I work offline with built-in answers, so I cannot answer every open-ended question.';
+  return 'I do not have a built-in answer for that yet. Try asking about EMI, SIP, FD, PPF, RD, SWP, GST, Loan Affordability, Loan Compare, or how to use Finora Calc. I work offline and do not send your message to an AI API.';
 }
 
 export function Assistant({ onOpenCalculator }: AssistantProps) {
@@ -144,7 +146,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
         <>
           <button
             type="button"
-            aria-label="Close RIDER Assistant"
+            aria-label="Close Assistant"
             className="fixed inset-0 z-[59] cursor-default bg-black/10"
             onClick={closeAssistant}
           />
@@ -154,7 +156,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
             style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh' }}
             role="dialog"
             aria-modal="true"
-            aria-label="RIDER Assistant chat"
+            aria-label="Assistant chat"
           >
           <div
             className="flex shrink-0 cursor-grab touch-none select-none justify-center bg-gradient-to-r from-sky-500 to-blue-600 py-3 active:cursor-grabbing"
@@ -171,17 +173,17 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
           <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 px-3 pb-3 text-white shadow-lg">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white"><Bot size={23} /></div>
-              <div><h2 className="text-sm font-bold">RIDER Assistant</h2><p className="text-[10px] opacity-80">Offline assistant · No API</p></div>
+              <div><h2 className="text-sm font-bold">Assistant</h2><p className="text-[10px] opacity-80">Offline assistant · No API</p></div>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => setConfirmClear(true)} disabled={messages.length === 0 && !draft.trim()} aria-label="Clear chat" title="Clear chat" className="rounded-full p-2 hover:bg-white/15 disabled:opacity-40"><Trash2 size={17} /></button>
-              <button type="button" onClick={closeAssistant} aria-label="Close RIDER Assistant" className="rounded-full p-1 hover:bg-white/15"><X size={20} /></button>
+              <button type="button" onClick={closeAssistant} aria-label="Close Assistant" className="rounded-full p-1 hover:bg-white/15"><X size={20} /></button>
             </div>
           </header>
 
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#091629] p-3" aria-live="polite">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-xs leading-relaxed text-slate-100">
-              Hello! I am RIDER Assistant. Ask me about financial calculators or how to use CalcFin WRA.
+              Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.
             </div>
             {messages.map((message, index) => (
               <div key={index} className={message.role === 'user' ? 'ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-sky-600 p-3 text-xs leading-relaxed text-white' : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-xs leading-relaxed text-slate-100'}>
@@ -205,7 +207,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
           </div>
 
           <form onSubmit={(event) => { event.preventDefault(); sendMessage(draft); }} className="flex shrink-0 items-center gap-2 border-t border-sky-400/20 bg-[#0c1b30] p-3">
-            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask RIDER Assistant..." aria-label="Message RIDER Assistant" className="min-w-0 flex-1 rounded-xl border border-sky-300/20 bg-white/10 px-3 py-3 text-sm text-white outline-none placeholder:text-slate-400 focus:border-sky-400" />
+            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask Assistant..." aria-label="Message Assistant" className="min-w-0 flex-1 rounded-xl border border-sky-300/20 bg-white/10 px-3 py-3 text-sm text-white outline-none placeholder:text-slate-400 focus:border-sky-400" />
             <button type="submit" aria-label="Send message" disabled={!draft.trim()} className="rounded-xl bg-sky-600 p-3 text-white disabled:opacity-40"><Send size={17} /></button>
           </form>
           <p className="shrink-0 bg-[#0c1b30] px-3 pb-2 text-center text-[9px] text-slate-400">Local smart engine · Built-in app knowledge</p>
@@ -226,7 +228,7 @@ export function Assistant({ onOpenCalculator }: AssistantProps) {
         </>
       )}
       {!isOpen && (
-        <button type="button" onClick={() => { setSheetHeight(46); setIsOpen(true); }} aria-label="Open RIDER Assistant" className="fixed bottom-20 right-4 z-[60] flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95">
+        <button type="button" onClick={() => { setSheetHeight(46); setIsOpen(true); }} aria-label="Open Assistant" className="fixed bottom-20 right-4 z-[60] flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95">
           <Bot size={26} />
         </button>
       )}
