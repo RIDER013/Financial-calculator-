@@ -97,7 +97,7 @@ jobs:
           import xml.etree.ElementTree as ET
           from PIL import Image
 
-          source = Path("public/assets/aistudio/d10bd9b68e8a054c532bac4ac830f3152d7d1807018ea0776e3264391812828a_64c13e9d.png")
+          source = Path("public/assets/aistudio/661a91d9040452fd21d555164c7298633ce4dc58ecc739cde8fef4163315a123_8f316dba.png")
           if not source.is_file():
               raise SystemExit(f"Confirmed Finora Calc icon not found: {source}")
 
