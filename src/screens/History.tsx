@@ -39,7 +39,7 @@ export function History({ onReopen, currency, numberFormat, language }: HistoryP
   };
 
   const handleClearAll = () => {
-    if (window.confirm('Are you sure you want to clear all saved calculations?')) {
+    if (window.confirm(t('Are you sure you want to clear all saved calculations?'))) {
       const updated = clearAllHistory();
       setHistory(updated);
     }
