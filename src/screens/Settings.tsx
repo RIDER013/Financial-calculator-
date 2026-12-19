@@ -53,7 +53,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
       {/* Theme Section */}
       <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm space-y-3">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted flex items-center gap-1.5">
-          <Sun size={14} /> Theme Appearance
+          <Sun size={14} /> {t('Theme Appearance')}
         </h3>
         <div className="grid grid-cols-3 gap-2">
           {[
@@ -82,7 +82,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
       {/* Currency Section */}
       <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm space-y-3">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted flex items-center gap-1.5">
-          <DollarSign size={14} /> Currency Symbol
+          <DollarSign size={14} /> {t('Currency Symbol')}
         </h3>
         <div className="grid grid-cols-2 gap-2">
           {CONFIG.currencies.map((curr) => {
@@ -106,7 +106,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
       {/* Number Format Section */}
       <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm space-y-3">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted flex items-center gap-1.5">
-          <Hash size={14} /> Number Formatting
+          <Hash size={14} /> {t('Number Formatting')}
         </h3>
         <div className="grid grid-cols-2 gap-2">
           {[
@@ -133,7 +133,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
       {/* Data Management */}
       <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm space-y-3">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted flex items-center gap-1.5">
-          <Trash2 size={14} /> Data Management
+          <Trash2 size={14} /> {t('Data Management')}
         </h3>
         <button
           onClick={onClearHistory}
@@ -147,7 +147,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory, language 
       {/* About & Privacy */}
       <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm space-y-3">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted flex items-center gap-1.5">
-          <Info size={14} /> About & Privacy
+          <Info size={14} /> {t('About & Privacy')}
         </h3>
         <div className="space-y-2 text-xs text-theme-muted">
           <p className="font-semibold text-theme-main">{CONFIG.appName} v1.0.0</p>
