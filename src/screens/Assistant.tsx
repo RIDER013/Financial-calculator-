@@ -7,6 +7,7 @@ type DragState = { startY: number; startHeight: number };
 
 interface AssistantProps {
   onOpenCalculator: (id: string) => void;
+  language: AppLanguage;
 }
 
 const suggestions = [
@@ -78,7 +79,9 @@ function localizeAssistantReply(reply: string, language: AppLanguage): string {
   };
   return (language === 'mr' ? mr : hi)[reply] || reply;
 }
-\nexport function Assistant({ onOpenCalculator, language }: AssistantProps) {\n  const t = (value: string) => translate(value, language);
+
+export function Assistant({ onOpenCalculator, language }: AssistantProps) {\n  const t = (value: string) => translate(value, language);
+  const t = (value: string) => translate(value, language);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -212,13 +215,13 @@ function localizeAssistantReply(reply: string, language: AppLanguage): string {
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => setConfirmClear(true)} disabled={messages.length === 0 && !draft.trim()} aria-label={t("Clear chat")} title={t("Clear chat")} className="rounded-full p-2 hover:bg-white/15 disabled:opacity-40"><Trash2 size={17} /></button>
-              <button type="button" onClick={closeAssistant} aria-label="Close Assistant" className="rounded-full p-1 hover:bg-white/15"><X size={20} /></button>
+              <button type="button" onClick={closeAssistant} aria-label={t("Close Assistant")} className="rounded-full p-1 hover:bg-white/15"><X size={20} /></button>
             </div>
           </header>
 
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#091629] p-3" aria-live="polite">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-xs leading-relaxed text-slate-100">
-              Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.
+              {t('Hello! I am Assistant. Ask me about financial calculators or how to use Finora Calc.')}
             </div>
             {messages.map((message, index) => (
               <div key={index} className={message.role === 'user' ? 'ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-sky-600 p-3 text-xs leading-relaxed text-white' : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-xs leading-relaxed text-slate-100'}>
@@ -242,8 +245,8 @@ function localizeAssistantReply(reply: string, language: AppLanguage): string {
           </div>
 
           <form onSubmit={(event) => { event.preventDefault(); sendMessage(draft); }} className="flex shrink-0 items-center gap-2 border-t border-sky-400/20 bg-[#0c1b30] p-3">
-            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={t("Ask Assistant...")} aria-label="Message Assistant" className="min-w-0 flex-1 rounded-xl border border-sky-300/20 bg-white/10 px-3 py-3 text-sm text-white outline-none placeholder:text-slate-400 focus:border-sky-400" />
-            <button type="submit" aria-label="Send message" disabled={!draft.trim()} className="rounded-xl bg-sky-600 p-3 text-white disabled:opacity-40"><Send size={17} /></button>
+            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={t("Ask Assistant...")} aria-label={t("Message Assistant")} className="min-w-0 flex-1 rounded-xl border border-sky-300/20 bg-white/10 px-3 py-3 text-sm text-white outline-none placeholder:text-slate-400 focus:border-sky-400" />
+            <button type="submit" aria-label={t("Send message")} disabled={!draft.trim()} className="rounded-xl bg-sky-600 p-3 text-white disabled:opacity-40"><Send size={17} /></button>
           </form>
           <p className="shrink-0 bg-[#0c1b30] px-3 pb-2 text-center text-[9px] text-slate-400">{t('Local smart engine · Built-in app knowledge')}</p>
 
