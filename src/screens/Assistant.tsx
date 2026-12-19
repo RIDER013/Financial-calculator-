@@ -194,12 +194,12 @@ export function Assistant({ onOpenCalculator, language }: AssistantProps) {
             style={{ height: `${sheetHeight}dvh`, maxHeight: '82dvh' }}
             role="dialog"
             aria-modal="true"
-            aria-label="Assistant chat"
+            aria-label={t("Assistant chat")}
           >
           <div
             className="flex shrink-0 cursor-grab touch-none select-none justify-center bg-gradient-to-r from-sky-500 to-blue-600 py-3 active:cursor-grabbing"
             role="separator"
-            aria-label="Drag to expand or collapse assistant"
+            aria-label={t("Drag to expand or collapse assistant")}
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
@@ -240,8 +240,8 @@ export function Assistant({ onOpenCalculator, language }: AssistantProps) {
           </div>
 
           <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-sky-400/20 bg-[#0c1b30] p-3 pb-1">
-            <button type="button" onClick={() => openCalculator('emi')} className="flex items-center justify-center gap-2 rounded-xl border border-sky-300/20 bg-white/5 py-2.5 text-xs font-semibold text-white"><Calculator size={15} /> Open EMI</button>
-            <button type="button" onClick={() => openCalculator('sip')} className="flex items-center justify-center gap-2 rounded-xl border border-sky-300/20 bg-white/5 py-2.5 text-xs font-semibold text-white"><MessageCircle size={15} /> Open SIP</button>
+            <button type="button" onClick={() => openCalculator('emi')} className="flex items-center justify-center gap-2 rounded-xl border border-sky-300/20 bg-white/5 py-2.5 text-xs font-semibold text-white"><Calculator size={15} /> {t("Open EMI")}</button>
+            <button type="button" onClick={() => openCalculator('sip')} className="flex items-center justify-center gap-2 rounded-xl border border-sky-300/20 bg-white/5 py-2.5 text-xs font-semibold text-white"><MessageCircle size={15} /> {t("Open SIP")}</button>
           </div>
 
           <form onSubmit={(event) => { event.preventDefault(); sendMessage(draft); }} className="flex shrink-0 items-center gap-2 border-t border-sky-400/20 bg-[#0c1b30] p-3">
