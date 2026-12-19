@@ -4,18 +4,22 @@
 import React from 'react';
 import { Moon, Sun, Monitor, DollarSign, Hash, Trash2, Info, ShieldCheck } from 'lucide-react';
 import { CONFIG } from '../config';
+import { translate, AppLanguage } from '../i18n';
 
 interface SettingsProps {
   settings: {
     theme: string;
     currency: string;
     numberFormat: string;
+    language?: AppLanguage;
   };
   onUpdateSettings: (newSettings: Record<string, string>) => void;
   onClearHistory: () => void;
+  language: AppLanguage;
 }
 
-export function Settings({ settings, onUpdateSettings, onClearHistory }: SettingsProps) {
+export function Settings({ settings, onUpdateSettings, onClearHistory, language }: SettingsProps) {
+  const t = (value: string) => translate(value, language);
   const handleThemeChange = (theme: string) => {
     onUpdateSettings({ theme });
   };
@@ -31,8 +35,19 @@ export function Settings({ settings, onUpdateSettings, onClearHistory }: Setting
   return (
     <div className="pb-28 px-4 pt-4 max-w-md mx-auto space-y-4">
       <div>
-        <h2 className="font-bold text-lg text-theme-main">Settings</h2>
-        <p className="text-xs text-theme-muted">Customize your app preferences</p>
+        <h2 className="font-bold text-lg text-theme-main">{t('Settings')}</h2>
+        <p className="text-xs text-theme-muted">{t('Customize your app preferences')}</p>
+      </div>
+
+      {/* Language Section */}
+      <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm space-y-3">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted">{t('Language')}</h3>
+        <p className="text-xs text-theme-muted">{t('Choose your preferred language')}</p>
+        <select value={language} onChange={(e) => onUpdateSettings({ language: e.target.value })} className="w-full bg-theme-surface border border-theme rounded-xl px-3 py-2 text-sm text-theme-main">
+          <option value="en">English</option>
+          <option value="hi">हिंदी</option>
+          <option value="mr">मराठी</option>
+        </select>
       </div>
 
       {/* Theme Section */}
@@ -125,7 +140,7 @@ export function Settings({ settings, onUpdateSettings, onClearHistory }: Setting
           className="w-full py-2.5 px-4 rounded-xl text-xs font-medium border border-red-500/30 text-red-500 hover:bg-red-500/10 transition-colors flex items-center justify-center gap-2"
         >
           <Trash2 size={16} />
-          <span>Clear All Calculation History</span>
+          <span>{t('Clear All Calculation History')}</span>
         </button>
       </div>
 
@@ -137,13 +152,13 @@ export function Settings({ settings, onUpdateSettings, onClearHistory }: Setting
         <div className="space-y-2 text-xs text-theme-muted">
           <p className="font-semibold text-theme-main">{CONFIG.appName} v1.0.0</p>
           <p>
-            A high-performance mobile-first financial calculator suite designed for fast, accurate local computations.
+            {t("A high-performance mobile-first financial calculator suite designed for fast, accurate local computations.")}
           </p>
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-start gap-2 mt-2">
             <ShieldCheck size={16} className="shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold block">100% Private & Offline</span>
-              <span>This app requires no camera, location, contacts, or login permissions. All calculations run locally on your device and your data stays private.</span>
+              <span className="font-semibold block">{t('100% Private & Offline')}</span>
+              <span>{t("This app requires no camera, location, contacts, or login permissions. All calculations run locally on your device and your data stays private.")}</span>
             </div>
           </div>
         </div>
