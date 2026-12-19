@@ -180,7 +180,7 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
         <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm mb-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted mb-3">{t('Breakdown Visual')}</h3>
           <div className="flex items-center justify-center py-2">
-            <SimpleSVGBarChart data={currentResult.chartData} />
+            <SimpleSVGBarChart data={currentResult.chartData.map((item: any) => ({ ...item, label: t(item.label) }))} />
           </div>
         </div>
       )}
@@ -230,37 +230,37 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
     case 'emi':
       return (
         <>
-          <AmountInputField label={t("Loan Amount" value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
-          <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
-          <AmountInputField label="Extra Monthly Payment (Optional)" value={inputs.extraMonthly} onChange={(v: string) => onChange('extraMonthly', v)} error={errors.extraMonthly} numberFormat={numberFormat} />
+          <AmountInputField label={t("Loan Amount")} value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
+          <PercentInputField label={t("Interest Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Tenure (Years)")} value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <AmountInputField label={t("Extra Monthly Payment (Optional)")} value={inputs.extraMonthly} onChange={(v: string) => onChange('extraMonthly', v)} error={errors.extraMonthly} numberFormat={numberFormat} />
         </>
       );
     case 'sip':
       return (
         <>
-          <AmountInputField label="Monthly Investment" value={inputs.monthlyInvestment} onChange={(v: string) => onChange('monthlyInvestment', v)} error={errors.monthlyInvestment} numberFormat={numberFormat} />
-          <PercentInputField label="Expected Return Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
-          <PercentInputField label="Yearly Step-Up % (Optional)" value={inputs.yearlyStepUpPercent} onChange={(v: string) => onChange('yearlyStepUpPercent', v)} error={errors.yearlyStepUpPercent} />
+          <AmountInputField label={t("Monthly Investment")} value={inputs.monthlyInvestment} onChange={(v: string) => onChange('monthlyInvestment', v)} error={errors.monthlyInvestment} numberFormat={numberFormat} />
+          <PercentInputField label={t("Expected Return Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Tenure (Years)")} value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <PercentInputField label={t("Yearly Step-Up % (Optional)")} value={inputs.yearlyStepUpPercent} onChange={(v: string) => onChange('yearlyStepUpPercent', v)} error={errors.yearlyStepUpPercent} />
         </>
       );
     case 'swp':
       return (
         <>
-          <AmountInputField label="Initial Corpus" value={inputs.initialCorpus} onChange={(v: string) => onChange('initialCorpus', v)} error={errors.initialCorpus} numberFormat={numberFormat} />
-          <AmountInputField label="Monthly Withdrawal" value={inputs.monthlyWithdrawal} onChange={(v: string) => onChange('monthlyWithdrawal', v)} error={errors.monthlyWithdrawal} numberFormat={numberFormat} />
-          <PercentInputField label="Expected Return Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <AmountInputField label={t("Initial Corpus")} value={inputs.initialCorpus} onChange={(v: string) => onChange('initialCorpus', v)} error={errors.initialCorpus} numberFormat={numberFormat} />
+          <AmountInputField label={t("Monthly Withdrawal")} value={inputs.monthlyWithdrawal} onChange={(v: string) => onChange('monthlyWithdrawal', v)} error={errors.monthlyWithdrawal} numberFormat={numberFormat} />
+          <PercentInputField label={t("Expected Return Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Tenure (Years)")} value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <p className="text-xs text-theme-muted">{t("Estimate assumes the monthly return is applied first, then the withdrawal is taken at month-end.")}</p>
         </>
       );
     case 'lumpsum':
       return (
         <>
-          <AmountInputField label="Total Investment" value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
-          <PercentInputField label="Expected Return Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <AmountInputField label={t("Total Investment")} value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
+          <PercentInputField label={t("Expected Return Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Tenure (Years)")} value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <div>
             <label className="block text-xs font-medium text-theme-muted mb-1">{t("Compounding Frequency")}</label>
             <select
@@ -280,36 +280,36 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
     case 'fd':
       return (
         <>
-          <AmountInputField label="Deposit Amount" value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
-          <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <AmountInputField label={t("Deposit Amount")} value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
+          <PercentInputField label={t("Interest Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <div className="grid grid-cols-3 gap-2">
-            <InputField label="Years" value={inputs.years} onChange={(v: string) => onChange('years', v)} error={errors.years} />
-            <InputField label="Months" value={inputs.months} onChange={(v: string) => onChange('months', v)} error={errors.months} />
-            <InputField label="Days" value={inputs.days} onChange={(v: string) => onChange('days', v)} error={errors.days} />
+            <InputField label={t("Years")} value={inputs.years} onChange={(v: string) => onChange('years', v)} error={errors.years} />
+            <InputField label={t("Months")} value={inputs.months} onChange={(v: string) => onChange('months', v)} error={errors.months} />
+            <InputField label={t("Days")} value={inputs.days} onChange={(v: string) => onChange('days', v)} error={errors.days} />
           </div>
         </>
       );
     case 'rd':
       return (
         <>
-          <AmountInputField label="Monthly Deposit" value={inputs.monthlyDeposit} onChange={(v: string) => onChange('monthlyDeposit', v)} error={errors.monthlyDeposit} numberFormat={numberFormat} />
-          <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Tenure (Months)" value={inputs.tenureMonths} onChange={(v: string) => onChange('tenureMonths', v)} error={errors.tenureMonths} />
+          <AmountInputField label={t("Monthly Deposit")} value={inputs.monthlyDeposit} onChange={(v: string) => onChange('monthlyDeposit', v)} error={errors.monthlyDeposit} numberFormat={numberFormat} />
+          <PercentInputField label={t("Interest Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Tenure (Months)")} value={inputs.tenureMonths} onChange={(v: string) => onChange('tenureMonths', v)} error={errors.tenureMonths} />
         </>
       );
     case 'ppf':
       return (
         <>
-          <AmountInputField label="Yearly Deposit (₹500–₹1.5L)" value={inputs.yearlyDeposit} onChange={(v: string) => onChange('yearlyDeposit', v)} error={errors.yearlyDeposit} numberFormat={numberFormat} />
-          <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <AmountInputField label={t("Yearly Deposit (₹500–₹1.5L)")} value={inputs.yearlyDeposit} onChange={(v: string) => onChange('yearlyDeposit', v)} error={errors.yearlyDeposit} numberFormat={numberFormat} />
+          <PercentInputField label={t("Interest Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Tenure (Years)")} value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <p className="text-xs text-theme-muted">{t("Estimate assumes the yearly deposit is made by 5 April and the entered interest rate stays unchanged for the full tenure.")}</p>
         </>
       );
     case 'gst':
       return (
         <>
-          <AmountInputField label="Amount" value={inputs.amount} onChange={(v: string) => onChange('amount', v)} error={errors.amount} numberFormat={numberFormat} />
+          <AmountInputField label={t("Amount")} value={inputs.amount} onChange={(v: string) => onChange('amount', v)} error={errors.amount} numberFormat={numberFormat} />
           <div>
             <label className="block text-xs font-medium text-theme-muted mb-1">{t("GST Rate")}</label>
             <div className="flex gap-2 mb-2">
@@ -328,7 +328,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
                 </button>
               ))}
             </div>
-            <PercentInputField label="Custom Rate (%)" value={inputs.gstRate} onChange={(v: string) => onChange('gstRate', v)} error={errors.gstRate} />
+            <PercentInputField label={t("Custom Rate (%)")} value={inputs.gstRate} onChange={(v: string) => onChange('gstRate', v)} error={errors.gstRate} />
           </div>
           <div>
             <label className="block text-xs font-medium text-theme-muted mb-1">{t("Calculation Mode")}</label>
@@ -358,9 +358,9 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
     case 'interest':
       return (
         <>
-          <AmountInputField label="Principal Amount" value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
-          <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <AmountInputField label={t("Principal Amount")} value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
+          <PercentInputField label={t("Interest Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Tenure (Years)")} value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <div>
             <label className="block text-xs font-medium text-theme-muted mb-1">{t("Interest Type")}</label>
             <div className="flex gap-2">
@@ -389,11 +389,11 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
     case 'loanAffordability':
       return (
         <>
-          <AmountInputField label="Monthly Income" value={inputs.monthlyIncome} onChange={(v: string) => onChange('monthlyIncome', v)} error={errors.monthlyIncome} numberFormat={numberFormat} />
-          <AmountInputField label="Monthly Expenses (excluding EMIs)" value={inputs.monthlyExpenses} onChange={(v: string) => onChange('monthlyExpenses', v)} error={errors.monthlyExpenses} numberFormat={numberFormat} />
-          <AmountInputField label="Existing Monthly EMIs" value={inputs.existingEMI} onChange={(v: string) => onChange('existingEMI', v)} error={errors.existingEMI} numberFormat={numberFormat} />
-          <PercentInputField label="Expected Loan Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
-          <InputField label="Loan Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
+          <AmountInputField label={t("Monthly Income")} value={inputs.monthlyIncome} onChange={(v: string) => onChange('monthlyIncome', v)} error={errors.monthlyIncome} numberFormat={numberFormat} />
+          <AmountInputField label={t("Monthly Expenses (excluding EMIs)")} value={inputs.monthlyExpenses} onChange={(v: string) => onChange('monthlyExpenses', v)} error={errors.monthlyExpenses} numberFormat={numberFormat} />
+          <AmountInputField label={t("Existing Monthly EMIs")} value={inputs.existingEMI} onChange={(v: string) => onChange('existingEMI', v)} error={errors.existingEMI} numberFormat={numberFormat} />
+          <PercentInputField label={t("Expected Loan Interest Rate (% p.a.)")} value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
+          <InputField label={t("Loan Tenure (Years)")} value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <p className="text-xs text-theme-muted">{t("Estimate uses a 40% income-based EMI ceiling and your remaining monthly cash flow. Actual lender eligibility may differ.")}</p>
         </>
       );
@@ -402,15 +402,15 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
         <>
           <div className="border-b border-theme pb-3">
             <h4 className="font-semibold text-xs text-theme-primary mb-2 uppercase tracking-wide">{t("Loan 1")}</h4>
-            <AmountInputField label="Principal" value={inputs.l1Principal} onChange={(v: string) => onChange('l1Principal', v)} error={errors.l1Principal} numberFormat={numberFormat} />
-            <PercentInputField label="Interest Rate (%)" value={inputs.l1Rate} onChange={(v: string) => onChange('l1Rate', v)} error={errors.l1Rate} />
-            <InputField label="Tenure (Years)" value={inputs.l1Tenure} onChange={(v: string) => onChange('l1Tenure', v)} error={errors.l1Tenure} />
+            <AmountInputField label={t("Principal")} value={inputs.l1Principal} onChange={(v: string) => onChange('l1Principal', v)} error={errors.l1Principal} numberFormat={numberFormat} />
+            <PercentInputField label={t("Interest Rate (%)")} value={inputs.l1Rate} onChange={(v: string) => onChange('l1Rate', v)} error={errors.l1Rate} />
+            <InputField label={t("Tenure (Years)")} value={inputs.l1Tenure} onChange={(v: string) => onChange('l1Tenure', v)} error={errors.l1Tenure} />
           </div>
           <div className="pt-1">
             <h4 className="font-semibold text-xs text-emerald-600 mb-2 uppercase tracking-wide">{t("Loan 2")}</h4>
-            <AmountInputField label="Principal" value={inputs.l2Principal} onChange={(v: string) => onChange('l2Principal', v)} error={errors.l2Principal} numberFormat={numberFormat} />
-            <PercentInputField label="Interest Rate (%)" value={inputs.l2Rate} onChange={(v: string) => onChange('l2Rate', v)} error={errors.l2Rate} />
-            <InputField label="Tenure (Years)" value={inputs.l2Tenure} onChange={(v: string) => onChange('l2Tenure', v)} error={errors.l2Tenure} />
+            <AmountInputField label={t("Principal")} value={inputs.l2Principal} onChange={(v: string) => onChange('l2Principal', v)} error={errors.l2Principal} numberFormat={numberFormat} />
+            <PercentInputField label={t("Interest Rate (%)")} value={inputs.l2Rate} onChange={(v: string) => onChange('l2Rate', v)} error={errors.l2Rate} />
+            <InputField label={t("Tenure (Years)")} value={inputs.l2Tenure} onChange={(v: string) => onChange('l2Tenure', v)} error={errors.l2Tenure} />
           </div>
         </>
       );
@@ -452,6 +452,7 @@ function InputField({ label, value, onChange, error, step = 'any' }: InputFieldP
 
 interface AmountInputFieldProps {
   label: string;
+  placeholder: string;
   value: any;
   onChange: (v: string) => void;
   error?: string;
@@ -459,7 +460,7 @@ interface AmountInputFieldProps {
 }
 
 /** Amount Input Field with automatic comma formatting as you type */
-function AmountInputField({ label, value, onChange, error, numberFormat }: AmountInputFieldProps) {
+function AmountInputField({ label, value, onChange, error, numberFormat, placeholder }: AmountInputFieldProps) {
   const [displayValue, setDisplayValue] = useState('');
 
   useEffect(() => {
@@ -503,7 +504,7 @@ function AmountInputField({ label, value, onChange, error, numberFormat }: Amoun
         inputMode="decimal"
         value={displayValue}
         onChange={handleChange}
-        placeholder={t("Enter amount...")}
+        placeholder={placeholder}
         className="w-full bg-theme-surface border border-theme rounded-xl px-3 py-2 text-sm text-theme-main focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
     </div>
