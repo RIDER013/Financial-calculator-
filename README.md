@@ -12,6 +12,18 @@ A complete mobile-first financial calculator web application built with React, V
 - **Offline Assistant**: A built-in rule-based Assistant explains calculator topics and solves basic arithmetic without an AI API.
 - **100% Private**: No permissions required (no camera, location, or login).
 
+## Changelog
+
+### v1.1.0
+- Fixed PDF export: rupee amounts now print correctly as "Rs.".
+- Added the Loan Affordability calculator (11 calculators in total).
+- Added an offline, rule-based Assistant for calculator explanations and basic arithmetic.
+- Documented PPF and SWP calculation assumptions.
+- Improved EMI amortization schedule visibility.
+- Updated the README with reskinning and Android build instructions.
+
+---
+
 ## Calculation assumptions
 
 - **PPF:** Assumes each yearly deposit is made by 5 April and the interest rate remains constant throughout the tenure.
