@@ -91,13 +91,13 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
 
     const resultSummary: Record<string, any> = {};
     currentResult.summaryItems.forEach((item: any) => {
-      resultSummary[t(item.label)] = typeof item.value === 'number' && item.isCurrency 
+      resultSummary[item.label] = typeof item.value === 'number' && item.isCurrency 
         ? formatCurrency(item.value, currency, numberFormat)
         : item.value;
     });
 
     await generateAndSharePDF({
-      title: t(calcConfig.name),
+      title: calcConfig.name,
       inputs: inputSummary,
       results: resultSummary,
       schedule: currentResult.schedule || [],
