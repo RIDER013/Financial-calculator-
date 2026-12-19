@@ -340,7 +340,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
                   inputs.mode === 'add' ? 'bg-theme-primary text-white border-transparent' : 'bg-theme-surface border-theme text-theme-main'
                 }`}
               >
-                Add GST
+                {t('Add GST')}
               </button>
               <button
                 type="button"
@@ -349,7 +349,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
                   inputs.mode === 'remove' ? 'bg-theme-primary text-white border-transparent' : 'bg-theme-surface border-theme text-theme-main'
                 }`}
               >
-                Remove GST
+                {t('Remove GST')}
               </button>
             </div>
           </div>
@@ -371,7 +371,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
                   inputs.type === 'compound' ? 'bg-theme-primary text-white border-transparent' : 'bg-theme-surface border-theme text-theme-main'
                 }`}
               >
-                Compound
+                {t('Compound')}
               </button>
               <button
                 type="button"
@@ -380,7 +380,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
                   inputs.type === 'simple' ? 'bg-theme-primary text-white border-transparent' : 'bg-theme-surface border-theme text-theme-main'
                 }`}
               >
-                Simple
+                {t('Simple')}
               </button>
             </div>
           </div>
