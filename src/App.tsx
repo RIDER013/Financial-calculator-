@@ -46,9 +46,9 @@ export default function App() {
   };
 
   const handleClearHistory = () => {
-    if (window.confirm('Clear all calculation history?')) {
+    if (window.confirm(translate('Clear all calculation history?', settings.language || 'en'))) {
       clearAllHistory();
-      alert('History cleared successfully.');
+      alert(translate('History cleared successfully.', settings.language || 'en'));
     }
   };
 
