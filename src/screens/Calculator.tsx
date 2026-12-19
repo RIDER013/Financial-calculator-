@@ -7,6 +7,7 @@ import { CALCULATORS } from '../calculatorsConfig';
 import { formatCurrency, formatNumber, formatShort } from '../utils/formatNumber';
 import { saveHistoryItem } from '../utils/storage';
 import { generateAndSharePDF } from '../utils/pdf';
+import { translate, AppLanguage } from '../i18n';
 
 interface CalculatorProps {
   calcId: string;
@@ -14,9 +15,11 @@ interface CalculatorProps {
   onBack: () => void;
   currency: string;
   numberFormat: string;
+  language: AppLanguage;
 }
 
-export function Calculator({ calcId, initialInputs, onBack, currency, numberFormat }: CalculatorProps) {
+export function Calculator({ calcId, initialInputs, onBack, currency, numberFormat, language }: CalculatorProps) {
+  const t = (value: string) => translate(value, language);
   const calcConfig = CALCULATORS[calcId];
   const [inputs, setInputs] = useState<Record<string, any>>(initialInputs || calcConfig.defaultInputs);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -36,13 +39,13 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
       if (typeof val === 'string' && val.trim() === '') {
         // Allow blank for optional fields
       } else if (!isNaN(val) && Number(val) < 0) {
-        errs[key] = 'Cannot be negative';
+        errs[key] = t('Cannot be negative');
       }
     });
 
     // Rate validation (0-100)
     if (newInputs.annualRate !== undefined && newInputs.annualRate !== '' && (Number(newInputs.annualRate) < 0 || Number(newInputs.annualRate) > 100)) {
-      errs.annualRate = 'Rate must be 0-100%';
+      errs.annualRate = t('Rate must be 0-100%');
     }
 
     setErrors(errs);
@@ -64,7 +67,7 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
     validateAndCalculate(currentInputs);
   };
 
-  if (!calcConfig) return <div>Calculator not found</div>;
+  if (!calcConfig) return <div>{t('Calculator not found')}</div>;
 
   const currentResult = result || calcConfig.calculate(inputs);
 
@@ -88,13 +91,13 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
 
     const resultSummary: Record<string, any> = {};
     currentResult.summaryItems.forEach((item: any) => {
-      resultSummary[item.label] = typeof item.value === 'number' && item.isCurrency 
+      resultSummary[t(item.label)] = typeof item.value === 'number' && item.isCurrency 
         ? formatCurrency(item.value, currency, numberFormat)
         : item.value;
     });
 
     await generateAndSharePDF({
-      title: calcConfig.name,
+      title: t(calcConfig.name),
       inputs: inputSummary,
       results: resultSummary,
       schedule: currentResult.schedule || [],
@@ -113,20 +116,20 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
           <ArrowLeft size={20} />
         </button>
         <div>
-          <h2 className="font-bold text-lg text-theme-main">{calcConfig.name}</h2>
-          <p className="text-xs text-theme-muted">{calcConfig.description}</p>
+          <h2 className="font-bold text-lg text-theme-main">{t(calcConfig.name)}</h2>
+          <p className="text-xs text-theme-muted">{t(calcConfig.description)}</p>
         </div>
       </div>
 
       {/* Input Fields */}
       <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm mb-4 space-y-3">
-        {renderInputs(calcConfig.id, inputs, handleInputChange, errors, numberFormat)}
+        {renderInputs(calcConfig.id, inputs, handleInputChange, errors, numberFormat, t)}
       </div>
 
       {/* Result Card Highlighted with Vibrant Sky Blue */}
       {currentResult && (
         <div className="bg-gradient-to-br from-sky-500 via-sky-600 to-teal-500 text-white p-5 rounded-2xl shadow-xl mb-4 border border-sky-300/50">
-          <p className="text-xs text-sky-100 font-medium uppercase tracking-wider">{currentResult.mainTitle}</p>
+          <p className="text-xs text-sky-100 font-medium uppercase tracking-wider">{t(currentResult.mainTitle)}</p>
           <div className="text-3xl font-extrabold mt-1 tracking-tight text-white drop-shadow-sm">
             {currentResult.isCurrency && typeof currentResult.mainValue === 'number'
               ? formatCurrency(currentResult.mainValue, currency, numberFormat)
@@ -142,7 +145,7 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
           <div className="mt-4 pt-4 border-t border-white/25 grid grid-cols-2 gap-2 text-xs">
             {currentResult.summaryItems.map((item: any, idx: number) => (
               <div key={idx}>
-                <span className="text-sky-100 block">{item.label}</span>
+                <span className="text-sky-100 block">{t(item.label)}</span>
                 <span className="font-semibold text-white">
                   {item.isCurrency && typeof item.value === 'number'
                     ? formatCurrency(item.value, currency, numberFormat)
@@ -159,14 +162,14 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
               className="flex-1 bg-white/15 hover:bg-white/25 text-white font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors border border-white/25 active:scale-95 shadow-sm"
             >
               {savedSuccess ? <Check size={16} className="text-emerald-300" /> : <Bookmark size={16} />}
-              <span>{savedSuccess ? 'Saved!' : 'Save Result'}</span>
+              <span>{savedSuccess ? t('Saved!') : t('Save Result')}</span>
             </button>
             <button
               onClick={handlePDF}
               className="flex-1 bg-white text-sky-700 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all hover:bg-sky-50"
             >
               <FileText size={16} />
-              <span>Export PDF</span>
+              <span>{t('Export PDF')}</span>
             </button>
           </div>
         </div>
@@ -175,7 +178,7 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
       {/* Donut or Bar Chart (Simple SVG) */}
       {currentResult && currentResult.chartData && currentResult.chartData.length > 0 && currentResult.mainValue > 0 && (
         <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm mb-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted mb-3">Breakdown Visual</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted mb-3">{t('Breakdown Visual')}</h3>
           <div className="flex items-center justify-center py-2">
             <SimpleSVGBarChart data={currentResult.chartData} />
           </div>
@@ -185,13 +188,13 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
       {/* Yearly Breakdown Table */}
       {currentResult && currentResult.schedule && currentResult.schedule.length > 0 && (
         <div className="bg-theme-card border border-theme p-4 rounded-2xl shadow-sm">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted mb-3">Amortization / Growth Schedule</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-theme-muted mb-3">{t('Amortization / Growth Schedule')}</h3>
           <div className="overflow-x-auto max-h-64">
             <table className="w-full text-left text-xs whitespace-nowrap">
               <thead>
                 <tr className="border-b border-theme text-theme-muted">
                   {currentResult.scheduleHeaders.map((h: string, i: number) => (
-                    <th key={i} className="pb-2 pr-4 font-semibold">{h}</th>
+                    <th key={i} className="pb-2 pr-4 font-semibold">{t(h)}</th>
                   ))}
                 </tr>
               </thead>
@@ -220,14 +223,14 @@ export function Calculator({ calcId, initialInputs, onBack, currency, numberForm
 }
 
 /** Helper renderer for inputs per calculator */
-function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (key: string, val: any) => void, errors: Record<string, string>, numberFormat: string) {
+function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (key: string, val: any) => void, errors: Record<string, string>, numberFormat: string, t: (value: string) => string) {
   const fieldClass = "w-full bg-theme-surface border border-theme rounded-xl px-3 py-2 text-sm text-theme-main focus:outline-none focus:ring-2 focus:ring-blue-500";
 
   switch (calcId) {
     case 'emi':
       return (
         <>
-          <AmountInputField label="Loan Amount" value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
+          <AmountInputField label={t("Loan Amount" value={inputs.principal} onChange={(v: string) => onChange('principal', v)} error={errors.principal} numberFormat={numberFormat} />
           <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <AmountInputField label="Extra Monthly Payment (Optional)" value={inputs.extraMonthly} onChange={(v: string) => onChange('extraMonthly', v)} error={errors.extraMonthly} numberFormat={numberFormat} />
@@ -249,7 +252,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
           <AmountInputField label="Monthly Withdrawal" value={inputs.monthlyWithdrawal} onChange={(v: string) => onChange('monthlyWithdrawal', v)} error={errors.monthlyWithdrawal} numberFormat={numberFormat} />
           <PercentInputField label="Expected Return Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
-          <p className="text-xs text-theme-muted">Estimate assumes the monthly return is applied first, then the withdrawal is taken at month-end.</p>
+          <p className="text-xs text-theme-muted">{t("Estimate assumes the monthly return is applied first, then the withdrawal is taken at month-end.")}</p>
         </>
       );
     case 'lumpsum':
@@ -259,17 +262,17 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
           <PercentInputField label="Expected Return Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <div>
-            <label className="block text-xs font-medium text-theme-muted mb-1">Compounding Frequency</label>
+            <label className="block text-xs font-medium text-theme-muted mb-1">{t("Compounding Frequency")}</label>
             <select
               value={inputs.compoundingFrequency}
               onChange={(e) => onChange('compoundingFrequency', e.target.value)}
               className={fieldClass}
             >
-              <option value="1">Yearly</option>
-              <option value="2">Half-Yearly</option>
-              <option value="4">Quarterly</option>
-              <option value="12">Monthly</option>
-              <option value="365">Daily</option>
+              <option value="1">{t("Yearly")}</option>
+              <option value="2">{t("Half-Yearly")}</option>
+              <option value="4">{t("Quarterly")}</option>
+              <option value="12">{t("Monthly")}</option>
+              <option value="365">{t("Daily")}</option>
             </select>
           </div>
         </>
@@ -300,7 +303,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
           <AmountInputField label="Yearly Deposit (₹500–₹1.5L)" value={inputs.yearlyDeposit} onChange={(v: string) => onChange('yearlyDeposit', v)} error={errors.yearlyDeposit} numberFormat={numberFormat} />
           <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
-          <p className="text-xs text-theme-muted">Estimate assumes the yearly deposit is made by 5 April and the entered interest rate stays unchanged for the full tenure.</p>
+          <p className="text-xs text-theme-muted">{t("Estimate assumes the yearly deposit is made by 5 April and the entered interest rate stays unchanged for the full tenure.")}</p>
         </>
       );
     case 'gst':
@@ -308,7 +311,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
         <>
           <AmountInputField label="Amount" value={inputs.amount} onChange={(v: string) => onChange('amount', v)} error={errors.amount} numberFormat={numberFormat} />
           <div>
-            <label className="block text-xs font-medium text-theme-muted mb-1">GST Rate</label>
+            <label className="block text-xs font-medium text-theme-muted mb-1">{t("GST Rate")}</label>
             <div className="flex gap-2 mb-2">
               {[5, 12, 18, 28].map((rt) => (
                 <button
@@ -328,7 +331,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
             <PercentInputField label="Custom Rate (%)" value={inputs.gstRate} onChange={(v: string) => onChange('gstRate', v)} error={errors.gstRate} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-theme-muted mb-1">Calculation Mode</label>
+            <label className="block text-xs font-medium text-theme-muted mb-1">{t("Calculation Mode")}</label>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -359,7 +362,7 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
           <PercentInputField label="Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
           <div>
-            <label className="block text-xs font-medium text-theme-muted mb-1">Interest Type</label>
+            <label className="block text-xs font-medium text-theme-muted mb-1">{t("Interest Type")}</label>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -391,20 +394,20 @@ function renderInputs(calcId: string, inputs: Record<string, any>, onChange: (ke
           <AmountInputField label="Existing Monthly EMIs" value={inputs.existingEMI} onChange={(v: string) => onChange('existingEMI', v)} error={errors.existingEMI} numberFormat={numberFormat} />
           <PercentInputField label="Expected Loan Interest Rate (% p.a.)" value={inputs.annualRate} onChange={(v: string) => onChange('annualRate', v)} error={errors.annualRate} />
           <InputField label="Loan Tenure (Years)" value={inputs.tenureYears} onChange={(v: string) => onChange('tenureYears', v)} error={errors.tenureYears} />
-          <p className="text-xs text-theme-muted">Estimate uses a 40% income-based EMI ceiling and your remaining monthly cash flow. Actual lender eligibility may differ.</p>
+          <p className="text-xs text-theme-muted">{t("Estimate uses a 40% income-based EMI ceiling and your remaining monthly cash flow. Actual lender eligibility may differ.")}</p>
         </>
       );
     case 'loanCompare':
       return (
         <>
           <div className="border-b border-theme pb-3">
-            <h4 className="font-semibold text-xs text-theme-primary mb-2 uppercase tracking-wide">Loan 1</h4>
+            <h4 className="font-semibold text-xs text-theme-primary mb-2 uppercase tracking-wide">{t("Loan 1")}</h4>
             <AmountInputField label="Principal" value={inputs.l1Principal} onChange={(v: string) => onChange('l1Principal', v)} error={errors.l1Principal} numberFormat={numberFormat} />
             <PercentInputField label="Interest Rate (%)" value={inputs.l1Rate} onChange={(v: string) => onChange('l1Rate', v)} error={errors.l1Rate} />
             <InputField label="Tenure (Years)" value={inputs.l1Tenure} onChange={(v: string) => onChange('l1Tenure', v)} error={errors.l1Tenure} />
           </div>
           <div className="pt-1">
-            <h4 className="font-semibold text-xs text-emerald-600 mb-2 uppercase tracking-wide">Loan 2</h4>
+            <h4 className="font-semibold text-xs text-emerald-600 mb-2 uppercase tracking-wide">{t("Loan 2")}</h4>
             <AmountInputField label="Principal" value={inputs.l2Principal} onChange={(v: string) => onChange('l2Principal', v)} error={errors.l2Principal} numberFormat={numberFormat} />
             <PercentInputField label="Interest Rate (%)" value={inputs.l2Rate} onChange={(v: string) => onChange('l2Rate', v)} error={errors.l2Rate} />
             <InputField label="Tenure (Years)" value={inputs.l2Tenure} onChange={(v: string) => onChange('l2Tenure', v)} error={errors.l2Tenure} />
@@ -500,7 +503,7 @@ function AmountInputField({ label, value, onChange, error, numberFormat }: Amoun
         inputMode="decimal"
         value={displayValue}
         onChange={handleChange}
-        placeholder="Enter amount..."
+        placeholder={t("Enter amount...")}
         className="w-full bg-theme-surface border border-theme rounded-xl px-3 py-2 text-sm text-theme-main focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
     </div>
